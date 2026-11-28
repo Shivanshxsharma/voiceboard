@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "groq",
+      "name": "Groq",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "stt": {
+        "mode": "openai_transcriptions",
+        "defaultModel": "whisper-large-v3-turbo",
+        "suggestedModels": ["whisper-large-v3-turbo", "whisper-large-v3"],
+        "formats": ["flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "wav", "webm"],
+        "vocabularyField": "prompt"
+      },
+      "llm": {
+        "defaultModel": "llama-3.3-70b-versatile",
+        "suggestedModels": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+      },
+      "keyTest": "models",
+      "keyUrl": "https://console.groq.com/keys",
+      "keyHint": "gsk_…",
+      "privacyUrl": "https://groq.com/privacy-policy",
+      "note": "Fastest speech-to-text. whisper-large-v3-turbo is quick; whisper-large-v3 is more accurate. Recommended to start with.",
+      "verified": "2026-11-28"
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "stt": {
+        "mode": "chat_input_audio",
+        "defaultModel": "gemini-3.5-flash-lite",
+        "suggestedModels": ["gemini-3.5-flash-lite", "gemini-3.8-flash"],
+        "formats": ["wav", "mp3"]
+      },
+      "llm": {
+        "defaultModel": "gemini-3.5-flash-lite",
+        "suggestedModels": ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+      },
+      "keyTest": "models",
+      "keyUrl": "https://aistudio.google.com/apikey",
+      "keyHint": "AIza…",
+      "privacyUrl": "https://ai.google.dev/gemini-api/terms",
+      "note": "Hears audio directly, so it can transcribe and clean up in one request.",
+      "privacyNote": "On the free (unpaid) quota, Google uses what you send to improve its products, and human reviewers may read it. A paid Gemini API account does not.",
+      "verified": "2026-11-28"
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "stt": {
+        "mode": "openai_transcriptions",
+        "defaultModel": "voxtral-mini-latest",
+        "suggestedModels": ["voxtral-mini-latest"],
+        "formats": ["wav", "mp3", "flac", "ogg", "m4a"],
+        "vocabularyField": "context_bias"
+      },
+      "llm": {
+        "defaultModel": "mistral-small-latest",
+        "suggestedModels": ["mistral-small-latest", "mistral-medium-latest"]
+      },
+      "keyTest": "models",
+      "keyUrl": "https://console.mistral.ai/api-keys",
+      "privacyUrl": "https://legal.mistral.ai/terms/privacy-policy",
+      "note": "Voxtral transcription can be steered with your custom vocabulary.",
+      "verified": "2026-11-28"
+    },
+    {
+      "id": "zai",
+      "name": "Z.ai (Zhipu GLM)",
+      "baseUrl": "https://api.z.ai/api/paas/v4",
+      "baseUrlOptions": [
+        { "label": "International", "url": "https://api.z.ai/api/paas/v4" },
+        { "label": "China mainland", "url": "https://open.bigmodel.cn/api/paas/v4", "note": "Needs a Chinese phone number to sign up." }
+      ],
+      "llm": {
+        "defaultModel": "glm-4.7-flash",
+        "suggestedModels": ["glm-4.7-flash", "glm-4.5-flash", "glm-5.3-flash"]
+      },
+      "keyTest": "completion",
+      "listsModels": false,
+      "keyUrl": "https://z.ai/manage-apikey/apikey-list",
+      "privacyUrl": "https://docs.z.ai/legal-agreement/privacy-policy",
+      "note": "Text cleanup only. GLM-4.7-Flash is free. The China endpoint (open.bigmodel.cn) needs Chinese phone verification, so the international endpoint is the default.",
+      "verified": "2026-11-28"
+    },
+    {
+      "id": "nvidia",
+      "name": "NVIDIA (Nemotron)",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "llm": {
+        "defaultModel": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "suggestedModels": ["nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"]
+      },
+      "keyTest": "completion",
+      "keyUrl": "https://build.nvidia.com/settings/api-keys",
+      "keyHint": "nvapi-…",
+      "privacyUrl": "https://www.nvidia.com/en-us/about-nvidia/privacy-policy/",
+      "note": "Text cleanup only. The free endpoint is credit-metered and meant for trying things out, so it works best as a backup provider.",
+      "verified": "2026-11-28"
+    },
+    {
+      "id": "custom",
+      "name": "Custom (OpenAI-compatible)",
+      "baseUrl": "",
+      "stt": {
+        "mode": "openai_transcriptions",
+        "defaultModel": "",
+        "formats": ["wav"],
+        "vocabularyField": "prompt"
+      },
+      "llm": { "defaultModel": "" },
+      "keyTest": "models",
+      "custom": true,
+      "note": "Any OpenAI-compatible API, such as DeepSeek, Qwen (DashScope), OpenRouter or SiliconFlow. Speech-to-text needs an /audio/transcriptions endpoint. The address must use https://."
+    }
+  ]
+}

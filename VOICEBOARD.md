@@ -18,6 +18,9 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `standard` flavor (INTERNET permission, backups off, name "VoiceBoard") | `app/src/standard/` |
 | `offline` flavor (network permissions removed, backups off, name "VoiceBoard Offline") | `app/src/offline/` |
 | Helper scripts | `tools/voiceboard/` |
+| Network code (OkHttp), provider presets `providers.json` | `app/src/standard/` only, so the offline APK has none |
+| Offline stub for the network layer | `app/src/offline/java/` |
+| VoiceBoard unit tests | `app/src/test/java/com/shivansh/`, `app/src/testStandard/java/` (MockWebServer) |
 
 ### Edits to HeliBoard's own files (keep this list short)
 
@@ -27,6 +30,9 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `app/src/main/java/helium314/keyboard/latin/AppUpgrade.kt` | uses `BuildConfig.HELIBOARD_VERSION_CODE` instead of `VERSION_CODE` |
 | `app/src/main/java/helium314/keyboard/settings/SettingsContainer.kt` | registers VoiceBoard's About entries |
 | `app/src/main/java/helium314/keyboard/settings/screens/AboutScreen.kt` | shows the Credits entry |
+| `app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt` | "Voice typing" row at the top |
+| `app/src/main/java/helium314/keyboard/settings/SettingsNavHost.kt` | registers VoiceBoard's settings screens |
+| `gradle.properties` | Gradle heap 1 GB → 3 GB (R8 runs out of memory with Tink + OkHttp) |
 | `app/src/main/res/values/gesture_data.xml` | provider authority removed (now generated from the app ID) |
 | `app/src/main/res/values/clip_provider.xml`, `app/src/debug*/res/values/{clip_provider,gesture_data}.xml` | deleted (authorities generated from the app ID) |
 | `app/src/debug*/res/values/strings.xml` | "HeliBoard debug" → "VoiceBoard debug" |
@@ -56,6 +62,24 @@ Needs JDK 17+, Android SDK (platform 37) and NDK `28.0.13004108` (HeliBoard's na
 
 App IDs: `com.shivansh.voiceboard` (standard), `com.shivansh.voiceboard.offline`; debug builds add `.debug`.
 They can all be installed next to each other and next to stock HeliBoard.
+
+## Tests
+
+```powershell
+./gradlew testStandardDebugUnitTest --tests "com.shivansh.*"
+./gradlew testOfflineDebugUnitTest --tests "com.shivansh.*"
+```
+
+HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
+
+## Storage and privacy notes
+
+- API keys: `SecretStore` (Tink AES-256-GCM, keyset wrapped by an Android Keystore key), DataStore file
+  `voiceboard_secrets` in credential-encrypted storage. Never logged; the UI only gets masked keys.
+- Provider settings and routing: DataStore `voiceboard_settings` (not part of HeliBoard's backup/restore).
+- Backups: `allowBackup=false` and `vb_data_extraction_rules.xml` (no cloud backup; device-to-device transfer
+  never includes the keys or their keyset).
+- Provider defaults in `providers.json` were checked against the providers' docs on the `verified` date.
 
 ## Icon
 

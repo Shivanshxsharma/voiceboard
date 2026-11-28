@@ -179,4 +179,12 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("androidx.test:runner:1.7.0")
     testImplementation("androidx.test:core:1.7.0")
+
+    // VoiceBoard: encrypted API key storage (Android Keystore-backed Tink keyset + DataStore)
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
+    // VoiceBoard: HTTP for AI providers, only in the flavor that is allowed to use the network
+    "standardImplementation"("com.squareup.okhttp3:okhttp:5.5.1")
+    "testStandardImplementation"("com.squareup.okhttp3:mockwebserver3:5.5.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
 }

@@ -3,4 +3,73 @@
 <resources>
     <string name="voiceboard_credits_title">Credits</string>
     <string name="voiceboard_credits_summary">VoiceBoard is a fork of HeliBoard, which builds on OpenBoard and the Android Open Source Project\'s LatinIME. Licensed under GPL-3.0. Tap to view HeliBoard.</string>
+
+    <!-- Voice typing screen -->
+    <string name="vb_voice_title">Voice typing</string>
+    <string name="vb_voice_entry_summary">AI dictation with your own API keys</string>
+    <string name="vb_voice_intro">Speak, and VoiceBoard types clean, punctuated text. Your voice goes straight from your phone to the provider you pick, and only while you are dictating. What you type never leaves your phone.</string>
+    <string name="vb_voice_routing">What does what</string>
+    <string name="vb_stt_provider">Speech-to-text</string>
+    <string name="vb_cleanup_provider">Cleanup</string>
+    <string name="vb_cleanup_none">None (raw transcript)</string>
+    <string name="vb_not_set">Not set</string>
+    <string name="vb_no_eligible_stt">Add a key for Groq, Gemini, Mistral or a custom provider first</string>
+    <string name="vb_no_eligible_llm">Add a key for any provider first</string>
+    <string name="vb_providers">AI providers</string>
+    <string name="vb_provider_status_off">Off</string>
+    <string name="vb_provider_status_no_key">On · no key yet</string>
+    <string name="vb_provider_status_key">On · key %s</string>
+    <string name="vb_provider_status_off_key">Off · key %s saved</string>
+    <string name="vb_cap_stt_llm">Speech-to-text and cleanup</string>
+    <string name="vb_cap_llm">Cleanup only</string>
+    <string name="vb_generic_privacy_note">Free tiers of some providers may use your data to improve their models. Check the provider\'s terms.</string>
+    <string name="vb_routing_value">%1$s · %2$s</string>
+
+    <!-- Provider screen -->
+    <string name="vb_provider_enabled">Use this provider</string>
+    <string name="vb_api_key">API key</string>
+    <string name="vb_api_key_saved">Saved key</string>
+    <string name="vb_key_replace">Replace</string>
+    <string name="vb_key_remove">Remove</string>
+    <string name="vb_key_save">Save key</string>
+    <string name="vb_key_cancel">Cancel</string>
+    <string name="vb_key_show">Show key</string>
+    <string name="vb_key_hide">Hide key</string>
+    <string name="vb_key_paste">Paste</string>
+    <string name="vb_key_removed">Key removed</string>
+    <string name="vb_key_saved_toast">Key saved (encrypted on this phone)</string>
+    <string name="vb_key_storage_note">Stored encrypted on this phone with a key from Android\'s secure hardware. It is never shown again in full and never backed up.</string>
+    <string name="vb_get_key">Get a free key</string>
+    <string name="vb_locked">Unlock your phone once to manage API keys.</string>
+    <string name="vb_connection">Connection</string>
+    <string name="vb_base_url">Base URL</string>
+    <string name="vb_base_url_reset">Reset to default</string>
+    <string name="vb_base_url_invalid">Must be an https:// address</string>
+    <string name="vb_models">Models</string>
+    <string name="vb_stt_model">Speech-to-text model</string>
+    <string name="vb_llm_model">Cleanup (text) model</string>
+    <string name="vb_pick_model">Pick a model</string>
+    <string name="vb_test_key">Test key</string>
+    <string name="vb_fetch_models">Fetch models</string>
+    <string name="vb_testing">Checking…</string>
+    <string name="vb_test_ok">Key works</string>
+    <string name="vb_test_ok_models">Key works · %d models available</string>
+    <string name="vb_fetch_ok">%d models loaded. Pick one from the model fields.</string>
+    <string name="vb_need_key">Save an API key first</string>
+    <string name="vb_need_base_url">Enter a valid https:// base URL first</string>
+    <string name="vb_privacy">Privacy</string>
+    <string name="vb_privacy_policy">Privacy policy</string>
+    <string name="vb_privacy_what_is_sent">When you dictate with this provider, it receives your recorded audio (for speech-to-text) or the transcript (for cleanup), plus your custom vocabulary. Nothing else.</string>
+    <string name="vb_no_network_build">This is the offline build of VoiceBoard. It has no internet access, so cloud providers are not available.</string>
+
+    <!-- Provider errors -->
+    <string name="vb_err_invalid_key">Invalid API key</string>
+    <string name="vb_err_rate_limited">Rate limit hit. Try again, or switch provider.</string>
+    <string name="vb_err_timeout">Provider is slow. Try again.</string>
+    <string name="vb_err_network">Can\'t reach the provider. Check your internet connection.</string>
+    <string name="vb_err_not_found">Not found. Check the base URL and model name.</string>
+    <string name="vb_err_bad_request">The provider rejected the request</string>
+    <string name="vb_err_server">The provider had an error. Try again later.</string>
+    <string name="vb_err_not_supported">This provider doesn\'t list its models. Type the model name instead.</string>
+    <string name="vb_err_bad_response">Unexpected answer from the provider</string>
 </resources>

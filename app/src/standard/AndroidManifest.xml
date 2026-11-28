@@ -10,5 +10,7 @@
     <!-- API keys must never end up in a cloud or device-to-device backup -->
     <application
         android:allowBackup="false"
-        tools:replace="android:allowBackup" />
+        android:dataExtractionRules="@xml/vb_data_extraction_rules"
+        tools:replace="android:allowBackup"
+        tools:targetApi="31" />
 </manifest>
