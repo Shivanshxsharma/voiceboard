@@ -3,6 +3,7 @@ package helium314.keyboard.latin.utils
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -16,13 +17,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
 
 @Composable
 fun NextScreenIcon() {
-    Icon(
-        painterResource(R.drawable.ic_arrow_left), null,
-        if (LocalLayoutDirection.current == LayoutDirection.Ltr) Modifier.scale(-1f, 1f) else Modifier
+    Icon( // VoiceBoard: thin Hugeicons chevron, muted (was ic_arrow_left mirrored)
+        painterResource(R.drawable.vb_ic_chevron), null,
+        (if (LocalLayoutDirection.current == LayoutDirection.Rtl) Modifier.scale(-1f, 1f) else Modifier)
+            .then(Modifier.size(20.dp)),
+        tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 

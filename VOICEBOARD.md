@@ -48,7 +48,15 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `gradle.properties` | Gradle heap 1 GB → 3 GB (R8 runs out of memory with Tink + OkHttp) |
 | `app/src/main/res/values/gesture_data.xml` | provider authority removed (now generated from the app ID) |
 | `app/src/main/res/values/clip_provider.xml`, `app/src/debug*/res/values/{clip_provider,gesture_data}.xml` | deleted (authorities generated from the app ID) |
-| `app/src/debug*/res/values/strings.xml` | "HeliBoard debug" → "VoiceBoard debug" |
+| `app/src/debug*/res/values/strings.xml` | "HeliBoard debug" → "Vboard debug" |
+| `app/src/main/java/helium314/keyboard/latin/settings/Defaults.kt` (v1.1) | toolbar auto show / auto hide on (Gboard-style tools when idle, suggestions while typing) |
+| `app/src/main/java/helium314/keyboard/latin/utils/ToolbarUtils.kt` | default toolbar keys Emoji, Clipboard, Settings (no Voice key: the mic sits at the right end of the strip) |
+| `app/src/main/java/helium314/keyboard/keyboard/internal/KeyboardIconsSet.kt` | rounded style: toolbar expand key is a grid icon |
+| `app/src/main/java/helium314/keyboard/latin/utils/Icons.kt` | thinner, muted next-screen chevron |
+| `app/src/main/java/helium314/keyboard/settings/preferences/Preference.kt` | rows as rounded cards, `PreferenceGroup`, icon tiles, category titles without dividers |
+| `app/src/main/java/helium314/keyboard/settings/SearchScreen.kt` | groups the rows between category titles into one card; top bar uses the page colour |
+| `app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt` (v1.1) | rows wrapped in three `PreferenceGroup`s |
+| `app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt` (v1.1) | opens a screen named in the `vboard_open_screen` extra (keyboard's Theme button, mic before setup) |
 
 Every in-code edit is marked with a `// VoiceBoard` comment.
 
@@ -179,12 +187,28 @@ HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
 - Cleanup quality presets: `CleanupQuality` + curated `models` per provider in `providers.json`.
 - README art: `art/readme/*.png` (emulator screenshots), banner from `tools/voiceboard/render_readme_banner.py`.
 
+## Design (v1.1): Vboard
+
+- Name: **Vboard** in everything users see (strings via `tools/voiceboard/rebrand_strings.py`); package names and
+  the app ID stay `com.shivansh.voiceboard` so updates install over 1.0.0.
+- Keyboard strip, Gboard-style: grid key left (`KeyboardIconsSet` rounded `NAME_TOOLBAR_KEY` → `vb_ic_grid`), tools
+  when idle and suggestions while typing (`Defaults` auto show / auto hide toolbar = true), default tools Emoji,
+  Clipboard, Settings (`ToolbarUtils.defaultToolbarPref`) plus GIF and Theme buttons that `VoiceBoardIme` adds, and
+  the mic as the strip's last child (top right). The toolbar container gets weight 1 so the mic keeps its room.
+  The mic shows before setup too; tapping it then opens Voice typing (`settings/OpenScreen.kt`, extra
+  `vboard_open_screen`, also used by the Theme button).
+- Settings: rows are rounded cards (`Preference`), grouped by `PreferenceGroup` (24 dp outer corners, 2 dp gaps);
+  `SearchSettingsScreen` groups the rows between category titles automatically, other screens wrap them by hand.
+  Icons sit in a 40 dp tile tinted with the primary colour. Category titles are small accent labels.
+
 ## Icons
 
-Voice UI icons are Lucide (ISC). Sources in `tools/voiceboard/lucide/`; regenerate the vector drawables with
-`python tools/voiceboard/lucide_to_vector.py` (it also normalises compact SVG arc flags for Android).
+Hugeicons Stroke Rounded, free set (MIT, `tools/voiceboard/hugeicons/LICENSE`). The SVG sources are in
+`tools/voiceboard/hugeicons/`; `python tools/voiceboard/hugeicons_to_vector.py` regenerates the drawables (add
+`--extract path/to/icons.json` from npm `@iconify-json/hugeicons` to pull new ones). Drawables with HeliBoard names
+(`ic_settings_*`, `sym_keyboard_*_rounded`, ...) replace HeliBoard's icons through the resource overlay.
 
-## Icon
+## App icon
 
-Vector sources are in `app/src/voiceboard/res/drawable/`. The PNGs for Android 7.x come from
-`python tools/voiceboard/render_icon_pngs.py` (needs Pillow), which also writes `art/voiceboard_icon_512.png`.
+A "V" made of five voice bars, lime on black. `python tools/voiceboard/render_icon.py` (needs Pillow) writes the
+adaptive foreground and monochrome layers, the Android 7.x PNGs and `art/vboard_icon_512.png` from one geometry.

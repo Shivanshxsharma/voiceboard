@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +45,7 @@ import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.PreferenceGroup
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
@@ -63,6 +65,7 @@ fun PrivacyScreen(onClickBack: () -> Unit, onOpenHistory: () -> Unit) {
     SearchSettingsScreen(onClickBack = onClickBack, title = stringResource(R.string.vb_privacy_title), settings = emptyList()) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->
             Column(Modifier.verticalScroll(rememberScrollState()).padding(innerPadding).padding(bottom = 24.dp)) {
+                PreferenceGroup(Modifier.padding(top = 8.dp)) {
                 Section(R.string.vb_pv_typing_title, R.string.vb_pv_typing)
                 Section(R.string.vb_pv_voice_title, R.string.vb_pv_voice)
                 if (BuildConfig.NETWORK_ENABLED) Section(R.string.vb_pv_cleanup_title, R.string.vb_pv_cleanup)
@@ -73,8 +76,10 @@ fun PrivacyScreen(onClickBack: () -> Unit, onOpenHistory: () -> Unit) {
                 }
                 Section(R.string.vb_pv_network_title, R.string.vb_pv_network)
                 Section(R.string.vb_pv_no_tracking_title, R.string.vb_pv_no_tracking)
+                }
 
                 PreferenceCategory(stringResource(R.string.vb_pv_history_title))
+                PreferenceGroup {
                 SwitchRow(stringResource(R.string.vb_pv_history_switch), stringResource(R.string.vb_pv_history_summary), prefs.keepHistory) { on ->
                     scope.launch {
                         settings.updateDictation { it.copy(keepHistory = on) }
@@ -83,10 +88,12 @@ fun PrivacyScreen(onClickBack: () -> Unit, onOpenHistory: () -> Unit) {
                 }
                 if (prefs.keepHistory)
                     Preference(name = stringResource(R.string.vb_history_title), onClick = onOpenHistory) { NextScreenIcon() }
+                }
 
                 PreferenceCategory(stringResource(R.string.vb_pv_providers_title))
                 Text(stringResource(R.string.vb_pv_providers), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 32.dp, end = 24.dp, bottom = 8.dp))
+                PreferenceGroup {
                 if (BuildConfig.NETWORK_ENABLED) {
                     ProviderPresets.all(ctx).filter { it.privacyUrl != null }.forEach { preset ->
                         Preference(name = preset.name, description = preset.privacyNote, onClick = { open(preset.privacyUrl!!) })
@@ -94,6 +101,7 @@ fun PrivacyScreen(onClickBack: () -> Unit, onOpenHistory: () -> Unit) {
                     Preference(name = "GIPHY", onClick = { open(GIPHY_PRIVACY) })
                 }
                 Preference(name = stringResource(R.string.vb_pv_hugging_face), onClick = { open(HUGGING_FACE_PRIVACY) })
+                }
             }
         }
     }
@@ -101,7 +109,7 @@ fun PrivacyScreen(onClickBack: () -> Unit, onOpenHistory: () -> Unit) {
 
 @Composable
 private fun Section(title: Int, text: Int) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 14.dp)) {
         Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary)
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
@@ -131,7 +139,7 @@ fun HistoryScreen(onClickBack: () -> Unit) {
                             Text(e.text, style = MaterialTheme.typography.bodyLarge)
                         }
                         TextButton(onClick = {
-                            ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("VoiceBoard", e.text))
+                            ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Vboard", e.text))
                             Toast.makeText(ctx, R.string.vb_history_copied, Toast.LENGTH_SHORT).show()
                         }) { Text(stringResource(R.string.vb_history_copy)) }
                     }

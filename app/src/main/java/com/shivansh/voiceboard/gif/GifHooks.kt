@@ -20,6 +20,8 @@ interface GifFeature {
     fun captureText(ime: LatinIME, text: String): Boolean
     fun onStartInputView(editorInfo: EditorInfo?)
     fun onFinishInputView()
+    /** The GIF button in the toolbar: opens the emoji keyboard on the GIF tab. */
+    fun openGifs()
     /** For settings: checks a GIPHY key with one tiny request. */
     suspend fun testKey(key: String): Result<Unit>
 }
@@ -33,6 +35,8 @@ object GifHooks {
     @JvmStatic fun captureKey(ime: LatinIME, codePoint: Int, keyCode: Int): Boolean = gifs?.captureKey(ime, codePoint, keyCode) == true
     @JvmStatic fun captureText(ime: LatinIME, text: String?): Boolean = text != null && gifs?.captureText(ime, text) == true
 
+    val available: Boolean get() = gifs != null
+    fun openGifs() { gifs?.openGifs() }
     fun attachStrip(ime: LatinIME, strip: SuggestionStripView?) { gifs?.attachStrip(ime, strip) }
     fun onStartInputView(editorInfo: EditorInfo?) { gifs?.onStartInputView(editorInfo) }
     fun onFinishInputView() { gifs?.onFinishInputView() }

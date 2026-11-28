@@ -58,6 +58,7 @@ import helium314.keyboard.settings.dialogs.ListPickerDialog
 import helium314.keyboard.settings.dialogs.ReorderDialog
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.PreferenceGroup
 import kotlinx.coroutines.launch
 
 object VoiceBoardDestinations {
@@ -113,6 +114,7 @@ fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (S
 @Composable
 fun VoiceTypingSettingsEntry() {
     BrandHeader()
+    helium314.keyboard.settings.preferences.PreferenceGroup {
     Preference(
         name = stringResource(R.string.vb_voice_title),
         description = stringResource(if (BuildConfig.NETWORK_ENABLED) R.string.vb_voice_entry_summary else R.string.vb_on_device_summary),
@@ -126,6 +128,7 @@ fun VoiceTypingSettingsEntry() {
         onClick = { SettingsDestination.navigateTo(VoiceBoardDestinations.PRIVACY) },
         icon = R.drawable.vb_ic_shield
     ) { NextScreenIcon() }
+    }
 }
 
 /** A provider can be picked for a job when it is on, has a key, and has a model for that job. */
@@ -181,7 +184,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                     stringResource(if (BuildConfig.NETWORK_ENABLED) R.string.vb_voice_intro else R.string.vb_offline_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    modifier = Modifier.padding(start = 32.dp, end = 24.dp, top = 4.dp, bottom = 12.dp)
                 )
                 if (!BuildConfig.NETWORK_ENABLED) {
                     // offline build: on-device speech + rule cleanup only
@@ -191,6 +194,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                     return@Column
                 }
                 PreferenceCategory(stringResource(R.string.vb_voice_routing))
+                PreferenceGroup {
                 Preference(
                     name = stringResource(R.string.vb_stt_provider),
                     description = label(routing.sttProvider, true)
@@ -235,10 +239,12 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                     )
 
                 OnDeviceEntry(onDeviceLabel, onOpenOnDevice)
+                }
 
                 DictationSection { SettingsDestination.navigateTo(VoiceBoardDestinations.PER_APP) }
 
                 PreferenceCategory(stringResource(R.string.vb_providers))
+                PreferenceGroup {
                 presets.forEach { preset ->
                     val config = configs[preset.id]
                     val key = masked[preset.id]
@@ -254,6 +260,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                         description = "$status\n$caps",
                         onClick = { onOpenProvider(preset.id) },
                     ) { NextScreenIcon() }
+                }
                 }
 
                 if (llmChoices.isNotEmpty()) TryCleanup(::name)
@@ -350,16 +357,8 @@ private fun OnDeviceEntry(modelLabel: String?, onClick: () -> Unit) {
 
 @Composable
 internal fun SwitchRow(name: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge)
-            if (description != null)
-                Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    // same card look as every other settings row
+    Preference(name = name, description = description, onClick = { onChange(!checked) }) {
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
@@ -429,6 +428,6 @@ private fun ThemeEntry() {
         description = stringResource(R.string.vb_theme_entry_summary, theme.getStringResourceOrName("theme_name_", ctx),
             stringResource(if (rounded) R.string.vb_theme_style_rounded else R.string.vb_theme_style_square)),
         onClick = { SettingsDestination.navigateTo(VoiceBoardDestinations.THEME) },
-        icon = R.drawable.ic_settings_appearance,
+        icon = R.drawable.vb_ic_theme,
     ) { NextScreenIcon() }
 }

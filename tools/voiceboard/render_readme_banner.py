@@ -40,15 +40,12 @@ def main() -> None:
     canvas = Image.new("RGB", (W, H), BLACK)
     d = ImageDraw.Draw(canvas)
 
-    # logo tile + wordmark
-    d.rounded_rectangle([120, 250, 232, 362], radius=30, fill=LIME)
-    # a simple mic on the tile
-    cx, cy = 176, 300
-    d.rounded_rectangle([cx - 14, cy - 34, cx + 14, cy + 10], radius=14, fill=(11, 11, 11))
-    d.arc([cx - 26, cy - 22, cx + 26, cy + 30], start=0, end=180, fill=(11, 11, 11), width=7)
-    d.line([cx, cy + 30, cx, cy + 44], fill=(11, 11, 11), width=7)
-    d.line([cx - 14, cy + 46, cx + 14, cy + 46], fill=(11, 11, 11), width=7)
-    d.text((262, 242), "VoiceBoard", font=font(110, 700), fill=SNOW)
+    # logo tile (the app icon's V of voice bars) + wordmark
+    d.rounded_rectangle([120, 250, 232, 362], radius=30, fill=GRAPHITE)
+    for i, top in enumerate([0, 8, 16, 8, 0]):  # same steps as tools/voiceboard/render_icon.py
+        x = 146 + i * 15
+        d.rounded_rectangle([x - 5, 276 + top, x + 5, 276 + top + 42], radius=5, fill=LIME)
+    d.text((262, 242), "Vboard", font=font(110, 700), fill=SNOW)
     d.text((124, 410), "Speak. It types.", font=font(76, 600), fill=SNOW)
     d.text((124, 500), "Clean, punctuated text from your voice,", font=font(40, 400), fill=MIST)
     d.text((124, 552), "with your own AI keys or fully on-device.", font=font(40, 400), fill=MIST)

@@ -36,7 +36,7 @@ object Http {
             .callTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false) // we retry ourselves, exactly once
             .addInterceptor { chain ->
-                chain.proceed(chain.request().newBuilder().header("User-Agent", "VoiceBoard/${BuildConfig.VERSION_NAME}").build())
+                chain.proceed(chain.request().newBuilder().header("User-Agent", "Vboard/${BuildConfig.VERSION_NAME}").build())
             }
             .build()
     }

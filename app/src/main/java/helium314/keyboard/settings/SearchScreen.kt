@@ -53,6 +53,7 @@ import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.CloseIcon
 import helium314.keyboard.latin.utils.SearchIcon
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.PreferenceGroup
 
 @Composable
 fun SearchSettingsScreen(
@@ -73,15 +74,29 @@ fun SearchSettingsScreen(
                     Column(
                         Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
                     ) {
-                        settings.forEach {
-                            if (it is Int) {
-                                PreferenceCategory(stringResource(it))
-                            } else {
-                                // this only animates appearing prefs
-                                // a solution would be using a list(visible to key)
-                                AnimatedVisibility(visible = it != null) {
-                                    if (it != null)
-                                        SettingsActivity.settingsContainer[it]?.Preference()
+                        // VoiceBoard: the settings between two category titles share one rounded card
+                        val sections = buildList {
+                            var group = mutableListOf<Any?>()
+                            settings.forEach {
+                                if (it is Int) {
+                                    if (group.isNotEmpty()) add(group)
+                                    add(it)
+                                    group = mutableListOf()
+                                } else group.add(it)
+                            }
+                            if (group.isNotEmpty()) add(group)
+                        }
+                        sections.forEach { section ->
+                            if (section is Int) {
+                                PreferenceCategory(stringResource(section))
+                            } else PreferenceGroup {
+                                (section as List<*>).forEach {
+                                    // this only animates appearing prefs
+                                    // a solution would be using a list(visible to key)
+                                    AnimatedVisibility(visible = it != null) {
+                                        if (it != null)
+                                            SettingsActivity.settingsContainer[it]?.Preference()
+                                    }
                                 }
                             }
                         }
@@ -139,7 +154,7 @@ fun <T: Any?> SearchScreen(
                 else onClickBack()
             }
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surface, // VoiceBoard: bar blends into the page (was surfaceContainer)
             ) {
                 Column {
                     TopAppBar(

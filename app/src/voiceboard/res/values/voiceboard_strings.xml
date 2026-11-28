@@ -2,12 +2,12 @@
 <!-- VoiceBoard's own user-visible strings. SPDX-License-Identifier: GPL-3.0-only -->
 <resources>
     <string name="voiceboard_credits_title">Credits</string>
-    <string name="voiceboard_credits_summary">VoiceBoard is a fork of HeliBoard, which builds on OpenBoard and the Android Open Source Project\'s LatinIME. Licensed under GPL-3.0. Tap to view HeliBoard.</string>
+    <string name="voiceboard_credits_summary">Vboard is a fork of HeliBoard, which builds on OpenBoard and the Android Open Source Project\'s LatinIME. Licensed under GPL-3.0. Tap to view HeliBoard.</string>
 
     <!-- Voice typing screen -->
     <string name="vb_voice_title">Voice typing</string>
     <string name="vb_voice_entry_summary">AI dictation with your own API keys</string>
-    <string name="vb_voice_intro">Speak, and VoiceBoard types clean, punctuated text. Your voice goes straight from your phone to the provider you pick, and only while you are dictating. What you type never leaves your phone.</string>
+    <string name="vb_voice_intro">Speak, and Vboard types clean, punctuated text. Your voice goes straight from your phone to the provider you pick, and only while you are dictating. What you type never leaves your phone.</string>
     <string name="vb_voice_routing">What does what</string>
     <string name="vb_stt_provider">Speech-to-text</string>
     <string name="vb_cleanup_provider">Cleanup</string>
@@ -60,7 +60,7 @@
     <string name="vb_privacy">Privacy</string>
     <string name="vb_privacy_policy">Privacy policy</string>
     <string name="vb_privacy_what_is_sent">When you dictate with this provider, it receives your recorded audio (for speech-to-text) or the transcript (for cleanup), plus your custom vocabulary. Nothing else.</string>
-    <string name="vb_no_network_build">This is the offline build of VoiceBoard. It has no internet access, so cloud providers are not available.</string>
+    <string name="vb_no_network_build">This is the offline build of Vboard. It has no internet access, so cloud providers are not available.</string>
 
     <!-- Provider errors -->
     <string name="vb_err_invalid_key">Invalid API key</string>
@@ -93,7 +93,7 @@
     <!-- Dictation in the keyboard -->
     <string name="vb_mic_granted">Microphone allowed. Tap the mic to start dictating.</string>
     <string name="vb_mic_denied">Voice typing needs the microphone</string>
-    <string name="vb_mic_denied_forever">Allow the microphone for VoiceBoard in its app settings to use voice typing</string>
+    <string name="vb_mic_denied_forever">Allow the microphone for Vboard in its app settings to use voice typing</string>
     <string name="vb_transcribing">Transcribing…</string>
     <string name="vb_cleaning">Cleaning up…</string>
     <string name="vb_editing">Editing…</string>
@@ -104,7 +104,7 @@
     <string name="vb_done">Done</string>
     <string name="vb_no_speech">Didn\'t hear anything</string>
     <string name="vb_mic_busy">Can\'t use the microphone. Another app may be using it.</string>
-    <string name="vb_voice_not_set_up">Add an API key in VoiceBoard settings › Voice typing first</string>
+    <string name="vb_voice_not_set_up">Add an API key in Vboard settings › Voice typing first</string>
     <string name="vb_voice_blocked_field">Voice typing is off in password and private fields</string>
     <string name="vb_used_fallback">%1$s failed (%2$s). Used %3$s instead.</string>
     <string name="vb_discarded">Dictation cancelled</string>
@@ -154,12 +154,12 @@
     <string name="vb_on_device_short">On-device</string>
     <string name="vb_on_device_title">On-device voice (private)</string>
     <string name="vb_on_device_summary">Speech recognition on this phone. Works in airplane mode; nothing leaves the phone.</string>
-    <string name="vb_on_device_intro">Download a speech model once and VoiceBoard can transcribe without the internet. Bigger models are more accurate but slower and need more memory. Cleanup on the phone uses simple rules (fillers, self-corrections, punctuation) instead of an AI model.</string>
+    <string name="vb_on_device_intro">Download a speech model once and Vboard can transcribe without the internet. Bigger models are more accurate but slower and need more memory. Cleanup on the phone uses simple rules (fillers, self-corrections, punctuation) instead of an AI model.</string>
     <string name="vb_on_device_use_all">Use on-device for all voice typing</string>
     <string name="vb_on_device_use_all_summary">Instead of a cloud provider. Audio never leaves your phone.</string>
     <string name="vb_on_device_choice">On-device (private) · %s</string>
     <string name="vb_rules_cleanup">Basic rules (on-device)</string>
-    <string name="vb_voice_needs_model">Download an on-device speech model in VoiceBoard settings › Voice typing first</string>
+    <string name="vb_voice_needs_model">Download an on-device speech model in Vboard settings › Voice typing first</string>
     <string name="vb_private_fields">Voice in password and private fields</string>
     <string name="vb_private_fields_summary">On-device only, never the cloud. Off by default.</string>
     <string name="vb_speech_models">Speech models</string>
@@ -183,7 +183,7 @@
     <string name="vb_model_err_missing">Some files are missing or don\'t match. Select all 3 files.</string>
     <string name="vb_model_err_import">Couldn\'t read those files</string>
     <string name="vb_model_source">Models: OpenAI Whisper (MIT licence), converted for sherpa-onnx (Apache-2.0) and downloaded from Hugging Face. Each file is checked against its SHA-256.</string>
-    <string name="vb_on_device_hinglish_note">On-device Whisper writes Hindi in Devanagari. With Roman script chosen, VoiceBoard converts it to Hinglish spelling, which is readable but not perfect.</string>
+    <string name="vb_on_device_hinglish_note">On-device Whisper writes Hindi in Devanagari. With Roman script chosen, Vboard converts it to Hinglish spelling, which is readable but not perfect.</string>
     <string name="vb_offline_intro">This is the offline build: no internet permission at all. Voice typing runs entirely on your phone.</string>
 
     <!-- GIFs -->
@@ -212,7 +212,7 @@
 
     <!-- Onboarding -->
     <string name="vb_ob_voice_title">Set up voice typing</string>
-    <string name="vb_ob_voice_intro">Speak and VoiceBoard types clean text. Pick how your voice is turned into text. You can change this any time in Settings › Voice typing.</string>
+    <string name="vb_ob_voice_intro">Speak and Vboard types clean text. Pick how your voice is turned into text. You can change this any time in Settings › Voice typing.</string>
     <string name="vb_ob_cloud_title">Cloud · fastest</string>
     <string name="vb_ob_cloud_text">Uses your own free Groq key. Your voice goes straight from your phone to Groq, only while you dictate.</string>
     <string name="vb_ob_cloud_get_key">Get a free Groq key</string>
@@ -231,7 +231,7 @@
     <string name="vb_ob_languages">Open Languages</string>
     <string name="vb_ob_dictionaries">Open Dictionaries</string>
     <string name="vb_ob_gesture_title">Swipe (glide) typing</string>
-    <string name="vb_ob_gesture_text">Swipe typing needs a gesture library that VoiceBoard can\'t include, because it is closed source. You can load it yourself; the HeliBoard FAQ explains where to get it.</string>
+    <string name="vb_ob_gesture_text">Swipe typing needs a gesture library that Vboard can\'t include, because it is closed source. You can load it yourself; the HeliBoard FAQ explains where to get it.</string>
     <string name="vb_ob_gesture_how">How to get it</string>
     <string name="vb_ob_gesture_load">Load the library</string>
     <string name="vb_ob_gif_title">GIFs</string>
@@ -244,7 +244,7 @@
     <string name="vb_privacy_title">Privacy</string>
     <string name="vb_privacy_entry_summary">What stays on your phone and what goes where</string>
     <string name="vb_pv_typing_title">What you type</string>
-    <string name="vb_pv_typing">Never leaves your phone. Suggestions, autocorrect, learned words and clipboard history are all kept on this phone. There is no VoiceBoard server and no account.</string>
+    <string name="vb_pv_typing">Never leaves your phone. Suggestions, autocorrect, learned words and clipboard history are all kept on this phone. There is no Vboard server and no account.</string>
     <string name="vb_pv_voice_title">Your voice</string>
     <string name="vb_pv_voice">Only recorded after you tap the mic, and only kept in memory. With a cloud provider, the recording goes straight from your phone to that provider and is wiped as soon as the request finishes. With on-device voice, it never leaves the phone.</string>
     <string name="vb_pv_cleanup_title">Cleanup</string>
@@ -255,7 +255,7 @@
     <string name="vb_pv_keys">Encrypted on this phone with a key from Android\'s secure hardware, never shown in full again, never logged and never included in backups.</string>
     <string name="vb_pv_gifs_title">GIFs</string>
     <string name="vb_pv_gifs">GIF searches go to GIPHY, and only when you open the GIF tab, scroll or search.</string>
-    <string name="vb_pv_network_title">When VoiceBoard uses the internet</string>
+    <string name="vb_pv_network_title">When Vboard uses the internet</string>
     <string name="vb_pv_network">Only when you dictate with a cloud provider, tap Test key or Fetch models, download a speech model, or use the GIF tab. Nothing runs in the background. The offline build has no internet permission at all.</string>
     <string name="vb_pv_no_tracking_title">No tracking</string>
     <string name="vb_pv_no_tracking">No analytics, crash-reporting services, ads or trackers. Logs stay on the phone unless you export them yourself.</string>
@@ -281,7 +281,7 @@
     <string name="vb_per_app_suggestions">Suggestions</string>
 
     <!-- Export / import -->
-    <string name="vb_backup_title">Export / import VoiceBoard settings</string>
+    <string name="vb_backup_title">Export / import Vboard settings</string>
     <string name="vb_backup_summary">Providers, models, voice and GIF settings as a JSON file. API keys are left out unless you choose otherwise.</string>
     <string name="vb_export">Export</string>
     <string name="vb_import">Import</string>
@@ -290,7 +290,7 @@
     <string name="vb_export_done">Settings exported</string>
     <string name="vb_import_done">Settings imported</string>
     <string name="vb_import_done_keys">Settings and %d API keys imported</string>
-    <string name="vb_import_failed">That isn\'t a VoiceBoard settings file</string>
+    <string name="vb_import_failed">That isn\'t a Vboard settings file</string>
 
     <!-- Cleanup quality -->
     <string name="vb_quality">Cleanup quality</string>
@@ -313,7 +313,7 @@
     <string name="vb_theme_night">Night</string>
     <string name="vb_theme_rounded">Rounded keys</string>
     <string name="vb_theme_follow">Follow day and night</string>
-    <string name="vb_theme_section_brand">VoiceBoard</string>
+    <string name="vb_theme_section_brand">Vboard</string>
     <string name="vb_theme_section_colors">Colours</string>
     <string name="vb_theme_more">More</string>
     <string name="vb_theme_more_summary">Custom colours, background image, key size and icons</string>

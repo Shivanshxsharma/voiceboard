@@ -47,6 +47,8 @@ import java.lang.ref.WeakReference
  */
 object VoiceBoardIme {
     private const val STRIP_MIC_TAG = "voiceboard_strip_mic"
+    private const val GIF_KEY_TAG = "voiceboard_toolbar_gif"
+    private const val THEME_KEY_TAG = "voiceboard_toolbar_theme"
     private const val BAR_TAG = "voiceboard_dictation_bar"
 
     /**
@@ -167,7 +169,10 @@ object VoiceBoardIme {
         if (!configured && !privateReady) {
             Toast.makeText(ime, if (BuildConfig.NETWORK_ENABLED) R.string.vb_voice_not_set_up else R.string.vb_voice_needs_model, Toast.LENGTH_LONG).show()
             runCatching {
-                ime.startActivity(Intent(ime, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                ime.requestHideSelf(0)
+                ime.startActivity(Intent(ime, SettingsActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .putExtra(com.shivansh.voiceboard.settings.EXTRA_OPEN_SCREEN, com.shivansh.voiceboard.settings.VoiceBoardDestinations.VOICE))
             }
             return true
         }
@@ -200,11 +205,59 @@ object VoiceBoardIme {
             view.addView(it, RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         val wrapper = view.findViewById<LinearLayout>(R.id.suggestions_strip_wrapper)
-        stripMic = (wrapper?.findViewWithTag<View>(STRIP_MIC_TAG) as? ImageButton) ?: wrapper?.let { w ->
-            createStripMic(ime, c).also { w.addView(it, minOf(1, w.childCount)) }
+        // Gboard layout: [grid] [tools or suggestions] [mic]. The toolbar is match_parent in HeliBoard's layout,
+        // which would leave no room for the mic, so it shares the free space by weight instead.
+        view.findViewById<View>(R.id.toolbar_container)?.let { tc ->
+            (tc.layoutParams as? LinearLayout.LayoutParams)?.let { tc.layoutParams = it.apply { width = 0; weight = 1f } }
         }
+        stripMic = (wrapper?.findViewWithTag<View>(STRIP_MIC_TAG) as? ImageButton) ?: wrapper?.let { w ->
+            createStripMic(ime, c).also { w.addView(it) } // last child = right end, like Gboard
+        }
+        view.findViewById<LinearLayout>(R.id.toolbar)?.let { addToolbarExtras(ime, it) }
         render(c.state)
         updateStripMic(ime.currentInputEditorInfo)
+    }
+
+    /** Gboard-style extras in the toolbar: GIF right after the emoji key, Theme right after Settings. */
+    private fun addToolbarExtras(ime: LatinIME, toolbar: LinearLayout) {
+        if (toolbar.findViewWithTag<View>(THEME_KEY_TAG) != null) return
+        val template = (0 until toolbar.childCount).map { toolbar.getChildAt(it) }.firstOrNull { it is ImageButton }
+        fun key(tag: String, icon: Int, label: Int, onClick: () -> Unit) =
+            ImageButton(ime, null, R.attr.suggestionWordStyle).apply {
+                this.tag = tag
+                scaleType = android.widget.ImageView.ScaleType.CENTER
+                setImageDrawable(ContextCompat.getDrawable(ime, icon)?.mutate()?.apply {
+                    setTint(Settings.getValues().mColors.get(ColorType.TOOL_BAR_KEY))
+                })
+                contentDescription = ime.getString(label)
+                layoutParams = (template?.layoutParams as? LinearLayout.LayoutParams)?.let { LinearLayout.LayoutParams(it) } // keeps the weight
+                    ?: LinearLayout.LayoutParams((48 * ime.resources.displayMetrics.density).toInt(), ViewGroup.LayoutParams.MATCH_PARENT)
+                setOnClickListener {
+                    helium314.keyboard.latin.AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(
+                        helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.NOT_SPECIFIED, it,
+                        helium314.keyboard.event.HapticEvent.KEY_PRESS)
+                    onClick()
+                }
+            }
+        fun indexAfter(key: helium314.keyboard.latin.utils.ToolbarKey, fallback: Int): Int {
+            val i = (0 until toolbar.childCount).firstOrNull { toolbar.getChildAt(it).tag == key }
+            return if (i == null) fallback else i + 1
+        }
+        if (GifHooks.available) {
+            toolbar.addView(key(GIF_KEY_TAG, R.drawable.vb_ic_gif, R.string.vb_gif_tab) { GifHooks.openGifs() },
+                indexAfter(helium314.keyboard.latin.utils.ToolbarKey.EMOJI, 0))
+        }
+        toolbar.addView(key(THEME_KEY_TAG, R.drawable.vb_ic_theme, R.string.vb_theme) { openThemes(ime) },
+            indexAfter(helium314.keyboard.latin.utils.ToolbarKey.SETTINGS, minOf(2, toolbar.childCount)))
+    }
+
+    private fun openThemes(ime: LatinIME) {
+        ime.requestHideSelf(0)
+        runCatching {
+            ime.startActivity(Intent(ime, SettingsActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra(com.shivansh.voiceboard.settings.EXTRA_OPEN_SCREEN, com.shivansh.voiceboard.settings.VoiceBoardDestinations.THEME))
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -217,7 +270,7 @@ object VoiceBoardIme {
             })
             background = null
             contentDescription = ime.getString(R.string.vb_voice_title)
-            layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), ViewGroup.LayoutParams.MATCH_PARENT)
+            layoutParams = LinearLayout.LayoutParams((48 * dp).toInt(), ViewGroup.LayoutParams.MATCH_PARENT).apply { marginEnd = (4 * dp).toInt() }
             setOnClickListener { if (prefs.micMode == MicMode.TAP) onVoiceKey(ime) }
             setOnTouchListener { _, event ->
                 if (prefs.micMode != MicMode.HOLD || !canDictate(ime.currentInputEditorInfo)) return@setOnTouchListener false
@@ -232,7 +285,11 @@ object VoiceBoardIme {
     }
 
     private fun updateStripMic(editorInfo: EditorInfo?) {
-        stripMic?.visibility = if (prefs.stripMic && canDictate(editorInfo)) View.VISIBLE else View.GONE
+        // Like Gboard, the mic is always there (before setup a tap opens Voice typing settings), except in
+        // password / incognito fields when on-device voice isn't allowed there.
+        val show = prefs.stripMic && controller != null && editorInfo != null &&
+            (FieldRules.allowsCloudVoice(editorInfo) || canDictate(editorInfo))
+        stripMic?.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun render(ui: DictationUi) {

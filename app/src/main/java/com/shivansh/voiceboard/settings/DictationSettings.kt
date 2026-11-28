@@ -38,6 +38,7 @@ import helium314.keyboard.settings.dialogs.ListPickerDialog
 import helium314.keyboard.settings.dialogs.TextInputDialog
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.PreferenceGroup
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
@@ -81,6 +82,7 @@ internal fun DictationSection(onOpenPerApp: () -> Unit) {
     fun update(f: (DictationPrefs) -> DictationPrefs) { scope.launch { settings.updateDictation(f) } }
 
     PreferenceCategory(stringResource(R.string.vb_dictation))
+    PreferenceGroup {
     Preference(name = stringResource(R.string.vb_style), description = styleName(prefs.style), onClick = { dialog = "style" })
     Preference(
         name = stringResource(R.string.vb_per_app),
@@ -119,6 +121,7 @@ internal fun DictationSection(onOpenPerApp: () -> Unit) {
     SwitchRow(stringResource(R.string.vb_strip_mic), stringResource(R.string.vb_strip_mic_summary), prefs.stripMic) { on -> update { it.copy(stripMic = on) } }
     SwitchRow(stringResource(R.string.vb_edit_commands), stringResource(R.string.vb_edit_commands_summary), prefs.editCommands) { on ->
         update { it.copy(editCommands = on) }
+    }
     }
 
 
@@ -198,6 +201,7 @@ internal fun AdvancedSection(onOpenTimings: () -> Unit) {
     fun update(f: (DictationPrefs) -> DictationPrefs) { scope.launch { settings.updateDictation(f) } }
 
     PreferenceCategory(stringResource(R.string.vb_advanced))
+    PreferenceGroup {
     if (helium314.keyboard.latin.BuildConfig.NETWORK_ENABLED) Preference( // the offline build has no AI cleanup
         name = stringResource(R.string.vb_custom_prompt),
         description = stringResource(if (prefs.customPrompt.isNullOrBlank()) R.string.vb_custom_prompt_default else R.string.vb_custom_prompt_custom),
@@ -207,6 +211,7 @@ internal fun AdvancedSection(onOpenTimings: () -> Unit) {
         NextScreenIcon()
     }
     BackupRow()
+    }
     if (editing) TextInputDialog(
         onDismissRequest = { editing = false },
         onConfirmed = { text ->

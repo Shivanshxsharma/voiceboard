@@ -32,10 +32,11 @@ internal fun BrandHeader() {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(
-                Modifier.size(48.dp).background(Brand.Lime, RoundedCornerShape(14.dp)),
+                Modifier.size(52.dp).background(Brand.Black, RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(R.drawable.vb_ic_mic), null, tint = Brand.Ink, modifier = Modifier.size(26.dp))
+                // the app icon's mark: a V made of voice bars
+                androidx.compose.foundation.Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(56.dp))
             }
             Column {
                 Text(

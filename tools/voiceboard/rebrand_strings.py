@@ -2,7 +2,7 @@
 
 HeliBoard's own resource files stay untouched so upstream merges stay clean.
 This script copies the few user-visible strings that name the app (in every
-locale) into app/src/voiceboard/res, with "HeliBoard" replaced by "VoiceBoard".
+locale) into app/src/voiceboard/res, with "HeliBoard" replaced by "Vboard".
 That folder is added to every product flavor, and flavor resources override
 main resources.
 
@@ -17,7 +17,7 @@ MAIN_RES = ROOT / "app" / "src" / "main" / "res"
 OUT_RES = ROOT / "app" / "src" / "voiceboard" / "res"
 GENERATED = "rebrand_strings.xml"
 
-OLD, NEW = "HeliBoard", "VoiceBoard"
+OLD, NEW = "HeliBoard", "Vboard"
 # Strings that name the app itself. Strings about HeliBoard's own projects
 # (wiki, gesture data project, open gesture library) intentionally keep the name.
 NAMES = {

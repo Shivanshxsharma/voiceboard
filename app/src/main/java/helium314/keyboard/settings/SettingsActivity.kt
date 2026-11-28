@@ -88,6 +88,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         settingsContainer = SettingsContainer(this)
 
         val spellchecker = intent?.getBooleanExtra("spellchecker", false) ?: false
+        com.shivansh.voiceboard.settings.openRequestedScreen(this) // VoiceBoard: e.g. the keyboard's Theme button
 
         val cv = ComposeView(context = this)
         setContentView(cv)

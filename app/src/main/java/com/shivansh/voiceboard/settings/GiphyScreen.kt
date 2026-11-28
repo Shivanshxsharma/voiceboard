@@ -55,6 +55,7 @@ import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.dialogs.ListPickerDialog
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.PreferenceGroup
 import kotlinx.coroutines.launch
 
 const val GIPHY_KEY_ID = "giphy"
@@ -68,12 +69,14 @@ internal fun OtherServicesSection(onOpenGiphy: () -> Unit) {
     val masked by remember { SecretStore.get(ctx) }.masked.collectAsState(initial = emptyMap())
     val rating by remember { VoiceBoardSettings.get(ctx) }.gifRating.collectAsState(initial = VoiceBoardSettings.DEFAULT_GIF_RATING)
     PreferenceCategory(stringResource(R.string.vb_other_services))
+    PreferenceGroup {
     Preference(
         name = stringResource(R.string.vb_giphy),
         description = masked[GIPHY_KEY_ID]?.let { stringResource(R.string.vb_giphy_summary_on, it, rating.uppercase()) }
             ?: stringResource(R.string.vb_giphy_summary_off),
         onClick = onOpenGiphy,
     ) { NextScreenIcon() }
+    }
 }
 
 @Composable

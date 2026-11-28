@@ -47,9 +47,9 @@ object SettingsBackup {
         val data = try {
             json.decodeFromString(SettingsExport.serializer(), text)
         } catch (e: Exception) {
-            throw IllegalArgumentException("not a VoiceBoard settings file", e)
+            throw IllegalArgumentException("not a Vboard settings file", e)
         }
-        require(data.format == SettingsExport.FORMAT) { "not a VoiceBoard settings file" }
+        require(data.format == SettingsExport.FORMAT) { "not a Vboard settings file" }
         return data
     }
 

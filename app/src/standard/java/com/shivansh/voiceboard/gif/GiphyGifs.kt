@@ -86,6 +86,13 @@ class GiphyGifs : GifFeature {
         }
     }
 
+    override fun openGifs() {
+        if (searching) return
+        KeyboardSwitcher.getInstance().setEmojiKeyboard()
+        // the emoji palette (and with it the GIF tab) is set up while the emoji keyboard is shown, so wait a frame
+        android.os.Handler(android.os.Looper.getMainLooper()).post { showPanel(shownQuery) }
+    }
+
     private fun showPanel(newQuery: String?) {
         val palettes = palettesRef?.get() ?: return
         val pager = palettes.findViewById<View>(R.id.emoji_pager) ?: return
