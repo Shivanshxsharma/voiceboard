@@ -41,6 +41,9 @@ android {
             isShrinkResources = false
             isDebuggable = false
             isJniDebuggable = false
+            // VoiceBoard: sideload builds for sharing are signed with this machine's debug key (no release keystore).
+            // Keep building releases on this machine so updates install over earlier ones.
+            signingConfig = signingConfigs.getByName("debug")
         }
         create("nouserlib") { // same as release, but does not allow the user to provide a library
             isMinifyEnabled = true

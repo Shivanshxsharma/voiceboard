@@ -78,19 +78,18 @@ They can all be installed next to each other and next to stock HeliBoard.
 
 ### Release builds and signing
 
-Gradle has no release signing config on purpose: no key or password ever goes into the repo.
+VoiceBoard is shared as a sideloaded APK, so release builds are signed with this machine's Android debug key
+(`signingConfig = debug` in `app/build.gradle.kts`). They are still real release builds (R8, not debuggable,
+app ID `com.shivansh.voiceboard`, label "VoiceBoard").
 
 ```powershell
-./gradlew assembleStandardRelease assembleOfflineRelease -Pvoiceboard.abi=arm64-v8a   # phone builds
-./gradlew assembleStandardRelease                                                      # universal (all ABIs)
+./gradlew assembleStandardRelease -Pvoiceboard.abi=arm64-v8a   # the APK on GitHub Releases
+./gradlew assembleOfflineRelease -Pvoiceboard.abi=arm64-v8a    # no-internet build
+./gradlew assembleStandardRelease                              # universal (all ABIs)
 ```
 
-Copy the unsigned APKs to `dist/release/` as `VoiceBoard-<version>[-universal]-unsigned.apk` and
-`VoiceBoard-Offline-<version>-unsigned.apk`, then run `tools/voiceboard/sign-release.ps1` yourself. On the first run
-it creates the release key (`D:\Android\keys\voiceboard-release.jks`, RSA 4096, alias `voiceboard`) with `keytool`,
-asking for the password in your terminal; after that it only asks for the password and signs with `apksigner`
-(v1 + v2 + v3). **Back up the keystore and its password.** Every future update must be signed with the same key, or
-Android refuses to install it over the old version.
+Build releases on the same machine (same debug key), or Android won't install an update over the previous one.
+Before a Play Store release, switch to a proper release keystore.
 
 ## Tests
 
