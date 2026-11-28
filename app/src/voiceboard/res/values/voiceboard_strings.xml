@@ -72,4 +72,21 @@
     <string name="vb_err_server">The provider had an error. Try again later.</string>
     <string name="vb_err_not_supported">This provider doesn\'t list its models. Type the model name instead.</string>
     <string name="vb_err_bad_response">Unexpected answer from the provider</string>
+    <!-- Fallback, single pass, try cleanup -->
+    <string name="vb_fallback">Automatic fallback</string>
+    <string name="vb_fallback_summary">If the chosen provider fails (bad key, rate limit, timeout), try your other providers and show which one was used</string>
+    <string name="vb_stt_order">Speech-to-text order</string>
+    <string name="vb_cleanup_order">Cleanup order</string>
+    <string name="vb_order_summary">Tried top to bottom. The top one is your main choice.</string>
+    <string name="vb_single_pass">Single-pass mode (Gemini only)</string>
+    <string name="vb_single_pass_summary">Transcribe and clean up in one request to cut waiting time</string>
+    <string name="vb_try_cleanup">Try cleanup</string>
+    <string name="vb_try_cleanup_summary">Type what you might say and see what cleanup makes of it. Sends this text to your cleanup provider.</string>
+    <string name="vb_try_cleanup_sample">um so like I\'ll reach at 5, no wait, 6 pm</string>
+    <string name="vb_try_cleanup_run">Clean up</string>
+    <string name="vb_try_cleanup_input">Spoken text</string>
+    <string name="vb_try_cleanup_result">%1$s · %2$.1f s</string>
+    <string name="vb_try_cleanup_skipped">Not cleaned: cleanup is off, the style is verbatim, or the text is under 4 words.</string>
+    <string name="vb_try_cleanup_fallback">%1$s failed (%2$s), used %3$s instead</string>
+    <string name="vb_err_no_provider">No provider is set up for this yet</string>
 </resources>

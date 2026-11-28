@@ -5,6 +5,7 @@ import android.content.Context
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import java.io.FileNotFoundException
 
 /** How a provider turns audio into text. */
@@ -34,12 +35,19 @@ data class SttCapability(
     val formats: List<String> = listOf("wav"),
     /** Request field that carries custom vocabulary: "prompt" (Whisper) or "context_bias" (Mistral). */
     val vocabularyField: String? = null,
+    /** Can transcribe and clean up in one request (Gemini hears audio inside a chat request). */
+    val singlePass: Boolean = false,
 )
 
 @Serializable
 data class LlmCapability(
     val defaultModel: String,
     val suggestedModels: List<String> = emptyList(),
+    /**
+     * Extra fields merged into every chat/completions request, e.g. to turn off "thinking" for speed.
+     * If the provider rejects a request with these (HTTP 400), it is retried once without them.
+     */
+    val requestExtras: JsonObject? = null,
 )
 
 @Serializable

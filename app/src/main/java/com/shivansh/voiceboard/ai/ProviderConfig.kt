@@ -25,6 +25,13 @@ data class ProviderConfig(
 data class VoiceRouting(
     val sttProvider: String? = null,
     val cleanupProvider: String? = null,
+    /** If the chosen provider fails (bad key, 429, timeout…), try the others. */
+    val fallback: Boolean = true,
+    /** Order in which other providers are tried. Providers not listed come last. */
+    val sttOrder: List<String> = emptyList(),
+    val cleanupOrder: List<String> = emptyList(),
+    /** Gemini only: transcribe and clean up in one request. */
+    val singlePass: Boolean = false,
 ) {
     companion object {
         const val ON_DEVICE = "on_device"

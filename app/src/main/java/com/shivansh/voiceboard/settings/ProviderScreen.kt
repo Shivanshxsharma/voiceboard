@@ -324,6 +324,9 @@ private suspend fun runCheck(
 }
 
 internal fun errorText(ctx: Context, e: Throwable): String {
+    if (e is com.shivansh.voiceboard.ai.NoProviderException) return ctx.getString(R.string.vb_err_no_provider)
+    if (e is com.shivansh.voiceboard.ai.AllProvidersFailedException)
+        return e.primaryError?.let { errorText(ctx, it) } ?: ctx.getString(R.string.vb_err_no_provider)
     val pe = e as? ProviderException ?: return ctx.getString(R.string.vb_err_bad_response)
     val base = ctx.getString(
         when (pe.kind) {

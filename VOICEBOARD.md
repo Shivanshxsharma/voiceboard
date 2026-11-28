@@ -81,6 +81,17 @@ HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
   never includes the keys or their keyset).
 - Provider defaults in `providers.json` were checked against the providers' docs on the `verified` date.
 
+## Provider layer
+
+- `ai/Providers.kt`: `SttProvider`, `LlmProvider`, `SinglePassProvider`, `ProviderFactory` (no network deps).
+- `net/` (standard only): one `OpenAiCompatibleSttProvider` (multipart `/audio/transcriptions`; vocabulary as
+  Whisper `prompt` or Mistral's repeated `context_bias`), one `OpenAiCompatibleLlmProvider`, and
+  `GeminiAudioProvider` (audio as `input_audio` in chat; also single-pass transcribe + clean).
+- `requestExtras` in `providers.json` turn "thinking" off for speed; a 400 retries once without them.
+- `FallbackChain` + `VoiceEngine`: primary, then the user's order, any error moves on; with fallback off,
+  only the primary is ever used. Cleanup failing everywhere still returns the raw transcript.
+- STT calls use a 60 s timeout (uploads); everything else 30 s.
+
 ## Icon
 
 Vector sources are in `app/src/voiceboard/res/drawable/`. The PNGs for Android 7.x come from

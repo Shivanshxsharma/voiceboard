@@ -41,6 +41,17 @@ class VoiceBoardSettings private constructor(context: Context) {
         prefs[ROUTING]?.let { runCatching { json.decodeFromString<VoiceRouting>(it) }.getOrNull() } ?: VoiceRouting()
     }
 
+    val dictation: Flow<DictationPrefs> = dataStore.data.map { prefs ->
+        prefs[DICTATION]?.let { runCatching { json.decodeFromString<DictationPrefs>(it) }.getOrNull() } ?: DictationPrefs()
+    }
+
+    suspend fun updateDictation(update: (DictationPrefs) -> DictationPrefs) {
+        dataStore.edit { prefs ->
+            val old = prefs[DICTATION]?.let { runCatching { json.decodeFromString<DictationPrefs>(it) }.getOrNull() } ?: DictationPrefs()
+            prefs[DICTATION] = json.encodeToString(DictationPrefs.serializer(), update(old))
+        }
+    }
+
     suspend fun providerConfig(id: String): ProviderConfig = providerConfigs.first()[id] ?: ProviderConfig()
 
     suspend fun updateProvider(id: String, update: (ProviderConfig) -> ProviderConfig) {
@@ -62,6 +73,7 @@ class VoiceBoardSettings private constructor(context: Context) {
         private const val FILE = "voiceboard_settings"
         private const val PROVIDER_PREFIX = "provider/"
         private val ROUTING = stringPreferencesKey("routing")
+        private val DICTATION = stringPreferencesKey("dictation")
 
         @Volatile private var instance: VoiceBoardSettings? = null
 

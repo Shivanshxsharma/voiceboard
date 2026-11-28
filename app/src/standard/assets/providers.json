@@ -8,13 +8,31 @@
       "stt": {
         "mode": "openai_transcriptions",
         "defaultModel": "whisper-large-v3-turbo",
-        "suggestedModels": ["whisper-large-v3-turbo", "whisper-large-v3"],
-        "formats": ["flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "wav", "webm"],
+        "suggestedModels": [
+          "whisper-large-v3-turbo",
+          "whisper-large-v3"
+        ],
+        "formats": [
+          "flac",
+          "mp3",
+          "mp4",
+          "mpeg",
+          "mpga",
+          "m4a",
+          "ogg",
+          "wav",
+          "webm"
+        ],
         "vocabularyField": "prompt"
       },
       "llm": {
         "defaultModel": "llama-3.3-70b-versatile",
-        "suggestedModels": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+        "suggestedModels": [
+          "llama-3.3-70b-versatile",
+          "llama-3.1-8b-instant",
+          "openai/gpt-oss-20b",
+          "openai/gpt-oss-120b"
+        ]
       },
       "keyTest": "models",
       "keyUrl": "https://console.groq.com/keys",
@@ -30,12 +48,25 @@
       "stt": {
         "mode": "chat_input_audio",
         "defaultModel": "gemini-3.5-flash-lite",
-        "suggestedModels": ["gemini-3.5-flash-lite", "gemini-3.8-flash"],
-        "formats": ["wav", "mp3"]
+        "suggestedModels": [
+          "gemini-3.5-flash-lite",
+          "gemini-3.8-flash"
+        ],
+        "formats": [
+          "wav",
+          "mp3"
+        ],
+        "singlePass": true
       },
       "llm": {
         "defaultModel": "gemini-3.5-flash-lite",
-        "suggestedModels": ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+        "suggestedModels": [
+          "gemini-3.5-flash-lite",
+          "gemini-3.8-flash"
+        ],
+        "requestExtras": {
+          "reasoning_effort": "minimal"
+        }
       },
       "keyTest": "models",
       "keyUrl": "https://aistudio.google.com/apikey",
@@ -51,14 +82,27 @@
       "baseUrl": "https://api.mistral.ai/v1",
       "stt": {
         "mode": "openai_transcriptions",
-        "defaultModel": "voxtral-mini-latest",
-        "suggestedModels": ["voxtral-mini-latest"],
-        "formats": ["wav", "mp3", "flac", "ogg", "m4a"],
+        "defaultModel": "voxtral-mini-transcribe-3",
+        "suggestedModels": [
+          "voxtral-mini-transcribe-3",
+          "voxtral-small-transcribe-3",
+          "voxtral-mini-latest"
+        ],
+        "formats": [
+          "wav",
+          "mp3",
+          "flac",
+          "ogg",
+          "m4a"
+        ],
         "vocabularyField": "context_bias"
       },
       "llm": {
         "defaultModel": "mistral-small-latest",
-        "suggestedModels": ["mistral-small-latest", "mistral-medium-latest"]
+        "suggestedModels": [
+          "mistral-small-latest",
+          "mistral-medium-latest"
+        ]
       },
       "keyTest": "models",
       "keyUrl": "https://console.mistral.ai/api-keys",
@@ -71,12 +115,28 @@
       "name": "Z.ai (Zhipu GLM)",
       "baseUrl": "https://api.z.ai/api/paas/v4",
       "baseUrlOptions": [
-        { "label": "International", "url": "https://api.z.ai/api/paas/v4" },
-        { "label": "China mainland", "url": "https://open.bigmodel.cn/api/paas/v4", "note": "Needs a Chinese phone number to sign up." }
+        {
+          "label": "International",
+          "url": "https://api.z.ai/api/paas/v4"
+        },
+        {
+          "label": "China mainland",
+          "url": "https://open.bigmodel.cn/api/paas/v4",
+          "note": "Needs a Chinese phone number to sign up."
+        }
       ],
       "llm": {
         "defaultModel": "glm-4.7-flash",
-        "suggestedModels": ["glm-4.7-flash", "glm-4.5-flash", "glm-5.3-flash"]
+        "suggestedModels": [
+          "glm-4.7-flash",
+          "glm-4.5-flash",
+          "glm-5.3-flash"
+        ],
+        "requestExtras": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
       },
       "keyTest": "completion",
       "listsModels": false,
@@ -91,7 +151,16 @@
       "baseUrl": "https://integrate.api.nvidia.com/v1",
       "llm": {
         "defaultModel": "nvidia/nemotron-3.5-lightning-30b-a3b",
-        "suggestedModels": ["nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"]
+        "suggestedModels": [
+          "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "nvidia/nemotron-3-nano-30b-a3b",
+          "nvidia/nemotron-3-ultra-550b-a55b"
+        ],
+        "requestExtras": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        }
       },
       "keyTest": "completion",
       "keyUrl": "https://build.nvidia.com/settings/api-keys",
@@ -107,10 +176,14 @@
       "stt": {
         "mode": "openai_transcriptions",
         "defaultModel": "",
-        "formats": ["wav"],
+        "formats": [
+          "wav"
+        ],
         "vocabularyField": "prompt"
       },
-      "llm": { "defaultModel": "" },
+      "llm": {
+        "defaultModel": ""
+      },
       "keyTest": "models",
       "custom": true,
       "note": "Any OpenAI-compatible API, such as DeepSeek, Qwen (DashScope), OpenRouter or SiliconFlow. Speech-to-text needs an /audio/transcriptions endpoint. The address must use https://."

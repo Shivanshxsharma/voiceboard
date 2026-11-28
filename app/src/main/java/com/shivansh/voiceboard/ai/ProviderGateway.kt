@@ -38,4 +38,5 @@ interface ProviderGateway {
 object ProviderNetwork {
     /** Null in the offline flavor, which has no network code or permission. */
     val gateway: ProviderGateway? get() = FlavorNetwork.gateway
+    val factory: ProviderFactory? get() = FlavorNetwork.factory
 }

@@ -1,16 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.shivansh.voiceboard.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,16 +27,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.shivansh.voiceboard.ai.DictationPrefs
 import com.shivansh.voiceboard.ai.ProviderConfig
 import com.shivansh.voiceboard.ai.ProviderPreset
 import com.shivansh.voiceboard.ai.ProviderPresets
 import com.shivansh.voiceboard.ai.VoiceBoardSettings
+import com.shivansh.voiceboard.ai.VoiceEngine
 import com.shivansh.voiceboard.ai.VoiceRouting
 import com.shivansh.voiceboard.security.SecretStore
 import helium314.keyboard.latin.BuildConfig
@@ -37,6 +48,7 @@ import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.dialogs.ListPickerDialog
+import helium314.keyboard.settings.dialogs.ReorderDialog
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
 import kotlinx.coroutines.launch
@@ -74,6 +86,10 @@ internal fun eligible(preset: ProviderPreset, config: ProviderConfig?, hasKey: B
     return if (forStt) config.sttModel(preset) != null else config.llmModel(preset) != null
 }
 
+/** The user's order for display: primary first, then their saved order, then the rest. */
+internal fun displayOrder(primary: String?, saved: List<String>, eligible: List<String>): List<String> =
+    (listOfNotNull(primary) + saved + eligible).filter { it in eligible }.distinct()
+
 @Composable
 fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Unit) {
     val ctx = LocalContext.current
@@ -84,10 +100,11 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
     val routing by settings.routing.collectAsState(initial = VoiceRouting())
     val masked by secrets.masked.collectAsState(initial = emptyMap())
     val scope = rememberCoroutineScope()
-    var picking by remember { mutableStateOf<String?>(null) } // "stt" or "llm"
+    var dialog by remember { mutableStateOf<String?>(null) } // "stt", "llm", "stt_order", "llm_order"
 
     val sttChoices = presets.filter { it.supportsStt && eligible(it, configs[it.id], it.id in masked, true) }
     val llmChoices = presets.filter { it.supportsLlm && eligible(it, configs[it.id], it.id in masked, false) }
+    fun name(id: String) = presets.firstOrNull { it.id == id }?.name ?: id
 
     fun label(id: String?, forStt: Boolean): String? {
         val preset = presets.firstOrNull { it.id == id } ?: return null
@@ -110,7 +127,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                     name = stringResource(R.string.vb_stt_provider),
                     description = label(routing.sttProvider, true)
                         ?: stringResource(if (sttChoices.isEmpty()) R.string.vb_no_eligible_stt else R.string.vb_not_set),
-                    onClick = { if (sttChoices.isNotEmpty()) picking = "stt" },
+                    onClick = { if (sttChoices.isNotEmpty()) dialog = "stt" },
                 )
                 Preference(
                     name = stringResource(R.string.vb_cleanup_provider),
@@ -119,8 +136,30 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                         else -> label(routing.cleanupProvider, false)
                             ?: stringResource(if (llmChoices.isEmpty()) R.string.vb_no_eligible_llm else R.string.vb_not_set)
                     },
-                    onClick = { if (llmChoices.isNotEmpty()) picking = "llm" },
+                    onClick = { if (llmChoices.isNotEmpty()) dialog = "llm" },
                 )
+                val sttPreset = presets.firstOrNull { it.id == routing.sttProvider }
+                if (sttPreset?.stt?.singlePass == true && routing.cleanupProvider != VoiceRouting.NO_CLEANUP) {
+                    SwitchRow(stringResource(R.string.vb_single_pass), stringResource(R.string.vb_single_pass_summary), routing.singlePass) { on ->
+                        scope.launch { settings.updateRouting { it.copy(singlePass = on) } }
+                    }
+                }
+                SwitchRow(stringResource(R.string.vb_fallback), stringResource(R.string.vb_fallback_summary), routing.fallback) { on ->
+                    scope.launch { settings.updateRouting { it.copy(fallback = on) } }
+                }
+                if (routing.fallback && sttChoices.size > 1)
+                    Preference(
+                        name = stringResource(R.string.vb_stt_order),
+                        description = displayOrder(routing.sttProvider, routing.sttOrder, sttChoices.map { it.id }).joinToString(" → ") { name(it) },
+                        onClick = { dialog = "stt_order" },
+                    )
+                if (routing.fallback && routing.cleanupProvider != VoiceRouting.NO_CLEANUP && llmChoices.size > 1)
+                    Preference(
+                        name = stringResource(R.string.vb_cleanup_order),
+                        description = displayOrder(routing.cleanupProvider, routing.cleanupOrder, llmChoices.map { it.id }).joinToString(" → ") { name(it) },
+                        onClick = { dialog = "llm_order" },
+                    )
+
                 PreferenceCategory(stringResource(R.string.vb_providers))
                 presets.forEach { preset ->
                     val config = configs[preset.id]
@@ -138,6 +177,9 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                         onClick = { onOpenProvider(preset.id) },
                     ) { NextScreenIcon() }
                 }
+
+                if (llmChoices.isNotEmpty()) TryCleanup(::name)
+
                 Text(
                     stringResource(R.string.vb_generic_privacy_note),
                     style = MaterialTheme.typography.bodySmall,
@@ -148,9 +190,9 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
         }
     }
 
-    when (picking) {
+    when (dialog) {
         "stt" -> ListPickerDialog(
-            onDismissRequest = { picking = null },
+            onDismissRequest = { dialog = null },
             items = sttChoices.map { it.id },
             selectedItem = routing.sttProvider,
             onItemSelected = { id -> scope.launch { settings.updateRouting { it.copy(sttProvider = id) } } },
@@ -158,7 +200,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
             getItemName = { id -> label(id, true) ?: id },
         )
         "llm" -> ListPickerDialog(
-            onDismissRequest = { picking = null },
+            onDismissRequest = { dialog = null },
             items = listOf(VoiceRouting.NO_CLEANUP) + llmChoices.map { it.id },
             selectedItem = routing.cleanupProvider,
             onItemSelected = { id -> scope.launch { settings.updateRouting { it.copy(cleanupProvider = id) } } },
@@ -166,6 +208,94 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
             getItemName = { id ->
                 if (id == VoiceRouting.NO_CLEANUP) stringResource(R.string.vb_cleanup_none) else label(id, false) ?: id
             },
+        )
+        "stt_order" -> ReorderDialog(
+            onDismissRequest = { dialog = null },
+            onConfirmed = { list -> scope.launch { settings.updateRouting { it.copy(sttProvider = list.first(), sttOrder = list) } } },
+            items = displayOrder(routing.sttProvider, routing.sttOrder, sttChoices.map { it.id }),
+            getKey = { it },
+            displayItem = { Text(label(it, true) ?: it) },
+            title = { Text(stringResource(R.string.vb_order_summary)) },
+        )
+        "llm_order" -> ReorderDialog(
+            onDismissRequest = { dialog = null },
+            onConfirmed = { list -> scope.launch { settings.updateRouting { it.copy(cleanupProvider = list.first(), cleanupOrder = list) } } },
+            items = displayOrder(routing.cleanupProvider, routing.cleanupOrder, llmChoices.map { it.id }),
+            getKey = { it },
+            displayItem = { Text(label(it, false) ?: it) },
+            title = { Text(stringResource(R.string.vb_order_summary)) },
+        )
+    }
+}
+
+@Composable
+internal fun SwitchRow(name: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(name, style = MaterialTheme.typography.bodyLarge)
+            if (description != null)
+                Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** Runs the real cleanup chain on typed text, so cleanup can be checked before dictation. Network only on tap. */
+@Composable
+private fun TryCleanup(providerName: (String) -> String) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val engine = remember { VoiceEngine(ctx) }
+    val settings = remember { VoiceBoardSettings.get(ctx) }
+    val prefs by settings.dictation.collectAsState(initial = DictationPrefs())
+    val sample = stringResource(R.string.vb_try_cleanup_sample)
+    var input by remember { mutableStateOf(sample) }
+    var busy by remember { mutableStateOf(false) }
+    var output by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+
+    PreferenceCategory(stringResource(R.string.vb_try_cleanup))
+    Text(stringResource(R.string.vb_try_cleanup_summary), style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
+    OutlinedTextField(
+        value = input,
+        onValueChange = { input = it },
+        label = { Text(stringResource(R.string.vb_try_cleanup_input)) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+    )
+    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(enabled = !busy && input.isNotBlank(), onClick = {
+            scope.launch {
+                busy = true
+                val start = System.nanoTime()
+                val result = engine.cleanup(engine.plan(), input, prefs, appName = null)
+                val seconds = (System.nanoTime() - start) / 1e9
+                output = when {
+                    result == null -> false to ctx.getString(R.string.vb_try_cleanup_skipped)
+                    result.isSuccess -> {
+                        val r = result.getOrThrow()
+                        val notes = r.failed.joinToString("\n") {
+                            ctx.getString(R.string.vb_try_cleanup_fallback, providerName(it.providerId), errorText(ctx, it.error).lines().first(), providerName(r.providerId))
+                        }
+                        true to (r.value + "\n\n" + ctx.getString(R.string.vb_try_cleanup_result, providerName(r.providerId), seconds) +
+                            (if (notes.isNotEmpty()) "\n$notes" else ""))
+                    }
+                    else -> false to errorText(ctx, result.exceptionOrNull()!!)
+                }
+                busy = false
+            }
+        }) { Text(stringResource(R.string.vb_try_cleanup_run)) }
+        if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+    }
+    output?.let { (ok, text) ->
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(16.dp)
         )
     }
 }
