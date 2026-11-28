@@ -60,6 +60,7 @@ object VoiceBoardDestinations {
     const val PROVIDER = "voiceboard_provider/"
     const val TIMINGS = "voiceboard_timings"
     const val ON_DEVICE = "voiceboard_on_device"
+    const val GIPHY = "voiceboard_giphy"
 }
 
 /** Registers VoiceBoard's settings screens. Called from HeliBoard's SettingsNavHost. */
@@ -70,6 +71,7 @@ fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (S
             onOpenProvider = { navigate(VoiceBoardDestinations.PROVIDER + it) },
             onOpenTimings = { navigate(VoiceBoardDestinations.TIMINGS) },
             onOpenOnDevice = { navigate(VoiceBoardDestinations.ON_DEVICE) },
+            onOpenGiphy = { navigate(VoiceBoardDestinations.GIPHY) },
         )
     }
     composable(VoiceBoardDestinations.TIMINGS) {
@@ -77,6 +79,9 @@ fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (S
     }
     composable(VoiceBoardDestinations.ON_DEVICE) {
         OnDeviceScreen(onClickBack = onClickBack)
+    }
+    composable(VoiceBoardDestinations.GIPHY) {
+        GiphyScreen(onClickBack = onClickBack)
     }
     composable(VoiceBoardDestinations.PROVIDER + "{id}") {
         ProviderScreen(providerId = it.arguments?.getString("id").orEmpty(), onClickBack = onClickBack)
@@ -105,7 +110,7 @@ internal fun displayOrder(primary: String?, saved: List<String>, eligible: List<
     (listOfNotNull(primary) + saved + eligible).filter { it in eligible }.distinct()
 
 @Composable
-fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Unit, onOpenTimings: () -> Unit, onOpenOnDevice: () -> Unit) {
+fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Unit, onOpenTimings: () -> Unit, onOpenOnDevice: () -> Unit, onOpenGiphy: () -> Unit) {
     val ctx = LocalContext.current
     val presets = remember { ProviderPresets.all(ctx) }
     val settings = remember { VoiceBoardSettings.get(ctx) }
@@ -216,6 +221,8 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                 }
 
                 if (llmChoices.isNotEmpty()) TryCleanup(::name)
+
+                OtherServicesSection(onOpenGiphy)
 
                 AdvancedSection(onOpenTimings)
 

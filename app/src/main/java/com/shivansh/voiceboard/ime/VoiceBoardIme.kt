@@ -19,6 +19,7 @@ import com.shivansh.voiceboard.ai.ProviderConfig
 import com.shivansh.voiceboard.ai.ProviderPresets
 import com.shivansh.voiceboard.ai.VoiceBoardSettings
 import com.shivansh.voiceboard.ai.VoiceRouting
+import com.shivansh.voiceboard.gif.GifHooks
 import com.shivansh.voiceboard.ondevice.ModelStore
 import com.shivansh.voiceboard.ondevice.OnDeviceModels
 import com.shivansh.voiceboard.security.SecretStore
@@ -26,6 +27,7 @@ import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
+import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.suggestions.SuggestionStripView
 import helium314.keyboard.settings.SettingsActivity
@@ -177,14 +179,19 @@ object VoiceBoardIme {
         startWatching(ime)
         controller?.onStartInputView(editorInfo)
         updateStripMic(editorInfo)
+        GifHooks.onStartInputView(editorInfo)
+        // expire old clipboard entries now, not only when the history is opened (pinned ones stay)
+        runCatching { ClipboardDao.getInstance(ime)?.clearOldClips() }
     }
 
     @JvmStatic fun onFinishInputView() {
         controller?.onFinishInputView()
+        GifHooks.onFinishInputView()
     }
 
     /** Adds the dictation bar and the strip mic to a (new) suggestion strip view. */
     @JvmStatic fun attachStrip(ime: LatinIME, view: SuggestionStripView?) {
+        GifHooks.attachStrip(ime, view)
         val c = controller ?: return
         strip = view
         if (view == null) { bar = null; stripMic = null; return }

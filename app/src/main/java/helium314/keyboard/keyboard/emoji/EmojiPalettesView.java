@@ -265,6 +265,7 @@ public final class EmojiPalettesView extends LinearLayout
             for (EmojiCategory.CategoryProperties properties : mEmojiCategory.getShownCategories()) {
                 addTab(mTabStrip, properties.getCategory());
             }
+            com.shivansh.voiceboard.gif.GifHooks.addTab(mTabStrip, this); // VoiceBoard
         }
 
         mPager = findViewById(R.id.emoji_pager);
@@ -286,6 +287,7 @@ public final class EmojiPalettesView extends LinearLayout
     public void onClick(View v) {
         final Object tag = v.getTag();
         if (tag instanceof EmojiCategory.Category category) {
+            com.shivansh.voiceboard.gif.GifHooks.hidePanel(this); // VoiceBoard
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS);
             if (category != mEmojiCategory.getCurrentCategory()) {
                 setCurrentCategory(category, false);
@@ -420,6 +422,7 @@ public final class EmojiPalettesView extends LinearLayout
     }
 
     public void stopEmojiPalettes() {
+        com.shivansh.voiceboard.gif.GifHooks.hidePanel(this); // VoiceBoard
         if (!initialized) return;
         getRecentsKeyboard().flushPendingRecentKeys();
     }

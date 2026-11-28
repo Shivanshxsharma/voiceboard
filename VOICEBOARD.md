@@ -36,6 +36,10 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `app/src/main/java/helium314/keyboard/latin/InputAttributes.java` | voice key also shows when VoiceBoard dictation is usable in the field |
 | `app/src/main/java/helium314/keyboard/keyboard/KeyboardSwitcher.java`, `PopupKeysKeyboardView.java` | voice key enabled for VoiceBoard dictation too |
 | `app/build.gradle.kts` (Phase 5) | sherpa-onnx AAR fetched by `fetchSherpaOnnx` (SHA-256 checked, `app/libs/`, not in git); `voiceboard-rules.pro`; `-Pvoiceboard.abi=` |
+| `app/src/main/java/helium314/keyboard/keyboard/emoji/EmojiPalettesView.java` | GIF tab in the emoji category strip; hide the GIF panel on category change / close |
+| `app/src/main/java/helium314/keyboard/latin/LatinIME.java` (Phase 6) | `onEvent` / `onTextInput`: keys go to the GIF search query while searching |
+| `app/src/main/java/helium314/keyboard/latin/ClipboardHistoryManager.kt` | never store sensitive clips, copies from password fields, or clips made in incognito |
+| `app/src/main/java/helium314/keyboard/latin/settings/Defaults.kt` | clipboard history kept 60 min by default (HeliBoard: 10) |
 | `gradle.properties` | Gradle heap 1 GB → 3 GB (R8 runs out of memory with Tink + OkHttp) |
 | `app/src/main/res/values/gesture_data.xml` | provider authority removed (now generated from the app ID) |
 | `app/src/main/res/values/clip_provider.xml`, `app/src/debug*/res/values/{clip_provider,gesture_data}.xml` | deleted (authorities generated from the app ID) |
@@ -122,6 +126,17 @@ HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
 - `ondevice/Transliterate`: Devanagari → Hinglish Roman with Hindi schwa deletion.
 - Private fields: only on-device + rules, only if "Voice in password and private fields" is on (off by default).
 - Small builds for testing: `./gradlew assembleStandardDebug -Pvoiceboard.abi=arm64-v8a`.
+
+## GIFs and clipboard (Phase 6)
+
+- GIF tab (standard flavor only): `gif/GiphyGifs` + `GifViews` (panel inside the emoji palette, search bar in the
+  strip, keys captured while searching), `GiphyApi` (v1 trending/search, user's key, rating, no analytics),
+  Coil 3 for previews (40 MB disk cache), GIFs sent with `commitContent` through a FileProvider
+  (`${applicationId}.gifprovider`, cache/gifs, deleted after a day). Apps that don't accept GIFs get the link copied.
+  "Powered by GIPHY" is shown in the panel and settings (GIPHY's terms; results are never reordered or mixed).
+- GIPHY key: Voice typing › Other services › GIPHY (stored in `SecretStore` as `giphy`).
+- Clipboard: `clipboard/ClipboardRules` (sensitive flag, password fields, incognito); expired clips are also
+  cleared when the keyboard opens; pinned clips never expire. History stays on the phone (no sync).
 
 ## Icons
 

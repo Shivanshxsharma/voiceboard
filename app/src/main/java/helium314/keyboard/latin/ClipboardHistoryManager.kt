@@ -76,6 +76,9 @@ class ClipboardHistoryManager(
         if (clipData.itemCount == 0) return
         val clipItem = clipData.getItemAt(0) ?: return
         val description = clipData.description ?: return
+        // VoiceBoard: never keep sensitive clips, copies from password fields, or clips made in incognito
+        if (com.shivansh.voiceboard.clipboard.ClipboardRules.shouldSkip(description,
+                latinIME.currentInputEditorInfo.takeIf { latinIME.isInputViewShown }, latinIME.mSettings.current.mIncognitoModeEnabled)) return
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
 
         if (description.hasMimeType("text/*")) {

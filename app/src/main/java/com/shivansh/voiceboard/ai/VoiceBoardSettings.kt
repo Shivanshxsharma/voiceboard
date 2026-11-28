@@ -53,6 +53,13 @@ class VoiceBoardSettings private constructor(context: Context) {
         }
     }
 
+    /** GIPHY content rating: g, pg, pg-13 or r. */
+    val gifRating: Flow<String> = dataStore.data.map { it[GIF_RATING] ?: DEFAULT_GIF_RATING }
+
+    suspend fun setGifRating(rating: String) {
+        dataStore.edit { it[GIF_RATING] = rating }
+    }
+
     /** Last [MAX_TIMINGS] dictation timings, newest first. Numbers only, kept on this phone. */
     val timings: Flow<List<DictationTiming>> = dataStore.data.map { prefs ->
         prefs[TIMINGS]?.let { runCatching { json.decodeFromString<List<DictationTiming>>(it) }.getOrNull() } ?: emptyList()
@@ -92,6 +99,8 @@ class VoiceBoardSettings private constructor(context: Context) {
         private val ROUTING = stringPreferencesKey("routing")
         private val DICTATION = stringPreferencesKey("dictation")
         private val TIMINGS = stringPreferencesKey("timings")
+        private val GIF_RATING = stringPreferencesKey("gif_rating")
+        const val DEFAULT_GIF_RATING = "pg-13"
         const val MAX_TIMINGS = 30
 
         @Volatile private var instance: VoiceBoardSettings? = null

@@ -196,6 +196,10 @@ dependencies {
     // VoiceBoard: HTTP for AI providers, only in the flavor that is allowed to use the network
     "standardImplementation"("com.squareup.okhttp3:okhttp:5.5.1")
     "testStandardImplementation"("com.squareup.okhttp3:mockwebserver3:5.5.1")
+    // VoiceBoard: GIF tab images (standard flavor only, like all network code)
+    "standardImplementation"("io.coil-kt.coil3:coil:3.6.3")
+    "standardImplementation"("io.coil-kt.coil3:coil-gif:3.6.3")
+    "standardImplementation"("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     // VoiceBoard: on-device speech-to-text (sherpa-onnx, Apache-2.0; ONNX Runtime statically linked, MIT).
     // Not on Maven: fetched from the official GitHub release and checked against its SHA-256 (see below).

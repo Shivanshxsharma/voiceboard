@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VoiceBoard: GIFs picked in the GIF tab are shared with the target app from here. SPDX-License-Identifier: GPL-3.0-only -->
+<paths>
+    <cache-path name="gifs" path="gifs/" />
+</paths>

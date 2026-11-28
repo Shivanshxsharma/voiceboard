@@ -1438,6 +1438,7 @@ public class LatinIME extends InputMethodService implements
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
+        if (com.shivansh.voiceboard.gif.GifHooks.captureKey(this, event.getCodePoint(), event.getKeyCode())) return; // VoiceBoard: GIF search
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             if (!com.shivansh.voiceboard.ime.VoiceBoardIme.onVoiceKey(this)) // VoiceBoard: own dictation first
                 mRichImm.switchToShortcutIme(this);
@@ -1452,6 +1453,7 @@ public class LatinIME extends InputMethodService implements
 
     public void onTextInput(@Nullable String rawText) {
         if (rawText == null) return;
+        if (com.shivansh.voiceboard.gif.GifHooks.captureText(this, rawText)) return; // VoiceBoard: GIF search
         // TODO: have the keyboard pass the correct key code when we need it.
         Event event = Event.createSoftwareTextEvent(rawText, KeyCode.MULTIPLE_CODE_POINTS, null);
         InputTransaction completeInputTransaction = mInputLogic.onTextInput(mSettings.getCurrent(),

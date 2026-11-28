@@ -185,4 +185,28 @@
     <string name="vb_model_source">Models: OpenAI Whisper (MIT licence), converted for sherpa-onnx (Apache-2.0) and downloaded from Hugging Face. Each file is checked against its SHA-256.</string>
     <string name="vb_on_device_hinglish_note">On-device Whisper writes Hindi in Devanagari. With Roman script chosen, VoiceBoard converts it to Hinglish spelling, which is readable but not perfect.</string>
     <string name="vb_offline_intro">This is the offline build: no internet permission at all. Voice typing runs entirely on your phone.</string>
+
+    <!-- GIFs -->
+    <string name="vb_gif_tab" translatable="false">GIF</string>
+    <string name="vb_gif_tab_description">GIFs</string>
+    <string name="vb_gif_search">Search GIPHY</string>
+    <string name="vb_gif_search_hint">Type to search GIFs</string>
+    <string name="vb_gif_search_cancel">Back to GIFs</string>
+    <string name="vb_gif_search_clear">Clear search</string>
+    <string name="vb_gif_powered_by" translatable="false">Powered by GIPHY</string>
+    <string name="vb_gif_none">No GIFs found</string>
+    <string name="vb_gif_no_key">Add a GIPHY key to enable GIFs</string>
+    <string name="vb_gif_add_key">Open settings</string>
+    <string name="vb_gif_retry">Try again</string>
+    <string name="vb_gif_bad_key">Invalid GIPHY key</string>
+    <string name="vb_gif_link_copied">This app can\'t take GIFs here, so the link was copied</string>
+    <string name="vb_gif_send_failed">Couldn\'t send that GIF</string>
+    <string name="vb_other_services">Other services</string>
+    <string name="vb_giphy">GIPHY (GIFs)</string>
+    <string name="vb_giphy_summary_off">Add a key to enable the GIF tab</string>
+    <string name="vb_giphy_summary_on">Key %s · rating %s</string>
+    <string name="vb_giphy_intro">The GIF tab sits next to the emoji categories. Create a free key at developers.giphy.com (choose \"API\", not SDK) and paste it here.</string>
+    <string name="vb_giphy_privacy">GIF searches go to GIPHY, and only when you open the GIF tab, scroll or search. No analytics or user ID are sent with them.</string>
+    <string name="vb_gif_rating">Content rating</string>
+    <string name="vb_giphy_get_key">Get a GIPHY key</string>
 </resources>
