@@ -47,6 +47,10 @@ import com.shivansh.voiceboard.ai.VoiceRouting
 import com.shivansh.voiceboard.security.SecretStore
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.getStringResourceOrName
+import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsDestination
@@ -65,6 +69,7 @@ object VoiceBoardDestinations {
     const val PRIVACY = "voiceboard_privacy"
     const val HISTORY = "voiceboard_history"
     const val PER_APP = "voiceboard_per_app"
+    const val THEME = "voiceboard_theme"
 }
 
 /** Registers VoiceBoard's settings screens. Called from HeliBoard's SettingsNavHost. */
@@ -96,6 +101,9 @@ fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (S
     composable(VoiceBoardDestinations.PER_APP) {
         PerAppScreen(onClickBack = onClickBack)
     }
+    composable(VoiceBoardDestinations.THEME) {
+        ThemePickerScreen(onClickBack = onClickBack)
+    }
     composable(VoiceBoardDestinations.PROVIDER + "{id}") {
         ProviderScreen(providerId = it.arguments?.getString("id").orEmpty(), onClickBack = onClickBack)
     }
@@ -111,6 +119,7 @@ fun VoiceTypingSettingsEntry() {
         onClick = { SettingsDestination.navigateTo(VoiceBoardDestinations.VOICE) },
         icon = R.drawable.vb_ic_mic
     ) { NextScreenIcon() }
+    ThemeEntry()
     Preference(
         name = stringResource(R.string.vb_privacy_title),
         description = stringResource(R.string.vb_privacy_entry_summary),
@@ -402,4 +411,24 @@ private fun TryCleanup(providerName: (String) -> String) {
         if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
     }
     output?.let { (ok, text) -> ResultLine(ok, text, Modifier.padding(16.dp)) }
+}
+
+/** "Theme" row on the main settings screen: current colours and key shape. */
+@Composable
+private fun ThemeEntry() {
+    val ctx = LocalContext.current
+    val prefs = ctx.prefs()
+    val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES &&
+        prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
+    val theme = if (night) prefs.getString(Settings.PREF_THEME_COLORS_NIGHT, Defaults.PREF_THEME_COLORS_NIGHT)!!
+        else prefs.getString(Settings.PREF_THEME_COLORS, Defaults.PREF_THEME_COLORS)!!
+    val rounded = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == helium314.keyboard.keyboard.KeyboardTheme.STYLE_ROUNDED
+    Preference(
+        name = stringResource(R.string.vb_theme),
+        description = stringResource(R.string.vb_theme_entry_summary, theme.getStringResourceOrName("theme_name_", ctx),
+            stringResource(if (rounded) R.string.vb_theme_style_rounded else R.string.vb_theme_style_square)),
+        onClick = { SettingsDestination.navigateTo(VoiceBoardDestinations.THEME) },
+        icon = R.drawable.ic_settings_appearance,
+    ) { NextScreenIcon() }
 }

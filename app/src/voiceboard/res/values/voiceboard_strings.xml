@@ -305,4 +305,18 @@
     <string name="vb_tier_fast">Fast</string>
     <string name="vb_tier_recommended">Recommended</string>
     <string name="vb_tier_best">Best quality</string>
+
+    <!-- Theme picker -->
+    <string name="vb_theme">Theme</string>
+    <string name="vb_theme_entry_summary">%1$s · %2$s</string>
+    <string name="vb_theme_day">Day</string>
+    <string name="vb_theme_night">Night</string>
+    <string name="vb_theme_rounded">Rounded keys</string>
+    <string name="vb_theme_follow">Follow day and night</string>
+    <string name="vb_theme_section_brand">VoiceBoard</string>
+    <string name="vb_theme_section_colors">Colours</string>
+    <string name="vb_theme_more">More</string>
+    <string name="vb_theme_more_summary">Custom colours, background image, key size and icons</string>
+    <string name="vb_theme_style_rounded">Rounded keys</string>
+    <string name="vb_theme_style_square">Square keys</string>
 </resources>
