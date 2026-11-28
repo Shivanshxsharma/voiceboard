@@ -8,7 +8,9 @@ import android.os.SystemClock
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import com.shivansh.voiceboard.ai.AllProvidersFailedException
+import com.shivansh.voiceboard.ai.DictationHistory
 import com.shivansh.voiceboard.ai.DictationPrefs
+import com.shivansh.voiceboard.ai.HistoryEntry
 import com.shivansh.voiceboard.ai.DictationResult
 import com.shivansh.voiceboard.ai.DictationStage
 import com.shivansh.voiceboard.ai.DictationTiming
@@ -247,7 +249,7 @@ class DictationController(private val ime: LatinIME) {
 
     private fun process(recording: Recording) {
         val s = session ?: return recording.wipe()
-        val p = prefs
+        val p = prefs.copy(style = prefs.styleFor(s.packageName)) // per-app style
         val appName = appLabel(s.packageName)
         work = scope.launch {
             val onStage = { stage: DictationStage -> main.post { if (state is DictationUi.Working) state = DictationUi.Working(stage) }; Unit }
@@ -260,11 +262,11 @@ class DictationController(private val ime: LatinIME) {
                 recording.wipe() // audio never outlives the request, success or not
             }
             work = null
-            result.onSuccess { insert(s, it, recording) }.onFailure { fail(it) }
+            result.onSuccess { insert(s, it, recording, appName) }.onFailure { fail(it) }
         }
     }
 
-    private fun insert(s: Session, result: DictationResult, recording: Recording) {
+    private fun insert(s: Session, result: DictationResult, recording: Recording, appName: String?) {
         val editorInfo = ime.currentInputEditorInfo
         if (!ime.isInputViewShown || editorInfo?.packageName != s.packageName || editorInfo.fieldId != s.fieldId) {
             Toast.makeText(ime, R.string.vb_discarded, Toast.LENGTH_SHORT).show()
@@ -293,6 +295,12 @@ class DictationController(private val ime: LatinIME) {
                 ime.getString(R.string.vb_used_fallback, providerName(failed.providerId), errorText(ime, failed.error).lines().first(), used),
                 Toast.LENGTH_LONG
             ).show()
+        }
+        // optional history (off by default); never for password / incognito fields or voice edits
+        if (prefs.keepHistory && !s.privateField && s.selected == null) scope.launch {
+            runCatching {
+                DictationHistory.get(ime).add(HistoryEntry(System.currentTimeMillis(), text.trim(), result.raw.takeIf { canRaw }, appName))
+            }
         }
         scope.launch {
             runCatching {

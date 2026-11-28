@@ -60,7 +60,7 @@ internal fun languageName(code: String): String = when (code) {
 }
 
 @Composable
-private fun styleName(style: CleanupStyle) = stringResource(
+internal fun styleName(style: CleanupStyle) = stringResource(
     when (style) {
         CleanupStyle.CLEAN -> R.string.vb_style_clean
         CleanupStyle.VERBATIM -> R.string.vb_style_verbatim
@@ -72,7 +72,7 @@ private fun styleName(style: CleanupStyle) = stringResource(
 
 /** Style, language, vocabulary and mic behaviour, on the Voice typing screen. */
 @Composable
-internal fun DictationSection() {
+internal fun DictationSection(onOpenPerApp: () -> Unit) {
     val ctx = LocalContext.current
     val settings = remember { VoiceBoardSettings.get(ctx) }
     val prefs by settings.dictation.collectAsState(initial = DictationPrefs())
@@ -82,6 +82,12 @@ internal fun DictationSection() {
 
     PreferenceCategory(stringResource(R.string.vb_dictation))
     Preference(name = stringResource(R.string.vb_style), description = styleName(prefs.style), onClick = { dialog = "style" })
+    Preference(
+        name = stringResource(R.string.vb_per_app),
+        description = if (prefs.perAppStyles.isEmpty()) stringResource(R.string.vb_per_app_summary_none)
+            else stringResource(R.string.vb_per_app_summary, prefs.perAppStyles.size),
+        onClick = onOpenPerApp,
+    ) { NextScreenIcon() }
     Preference(name = stringResource(R.string.vb_language), description = languageName(prefs.language), onClick = { dialog = "language" })
     if (prefs.language == DictationPrefs.HINGLISH || prefs.language == "hi" || prefs.language == DictationPrefs.AUTO)
         Preference(
@@ -200,6 +206,7 @@ internal fun AdvancedSection(onOpenTimings: () -> Unit) {
     Preference(name = stringResource(R.string.vb_timings), description = stringResource(R.string.vb_timings_summary), onClick = onOpenTimings) {
         NextScreenIcon()
     }
+    BackupRow()
     if (editing) TextInputDialog(
         onDismissRequest = { editing = false },
         onConfirmed = { text ->

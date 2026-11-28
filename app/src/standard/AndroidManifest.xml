@@ -10,6 +10,14 @@
     <!-- Voice typing. Only used while the user is dictating (they start it with the mic key). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- "Style per app" lists launchable apps (no QUERY_ALL_PACKAGES) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <!-- API keys must never end up in a cloud or device-to-device backup -->
     <application
         android:allowBackup="false"

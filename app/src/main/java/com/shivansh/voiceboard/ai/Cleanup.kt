@@ -49,7 +49,14 @@ data class DictationPrefs(
     val onDeviceModel: String? = null,
     /** Allow on-device (never cloud) voice typing in password and incognito fields. */
     val onDevicePrivateFields: Boolean = false,
+    /** Cleanup style for specific apps (package name → style); other apps use [style]. */
+    val perAppStyles: Map<String, CleanupStyle> = emptyMap(),
+    /** Keep the last [com.shivansh.voiceboard.ai.DictationHistory.MAX] dictations, encrypted. Off by default. */
+    val keepHistory: Boolean = false,
 ) {
+    /** The style to use when dictating into [packageName]. */
+    fun styleFor(packageName: String?): CleanupStyle = packageName?.let { perAppStyles[it] } ?: style
+
     companion object {
         const val AUTO = "auto"
         const val HINGLISH = "hinglish"

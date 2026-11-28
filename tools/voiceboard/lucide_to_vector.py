@@ -30,6 +30,7 @@ ICONS = {
     "circle-x": "vb_ic_error",
     "search": "vb_ic_search",
     "arrow-left": "vb_ic_back",
+    "shield-check": "vb_ic_shield",
 }
 
 NUM = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")

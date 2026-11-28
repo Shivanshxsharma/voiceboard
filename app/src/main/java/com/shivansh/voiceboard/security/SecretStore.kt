@@ -97,6 +97,31 @@ class SecretStore private constructor(context: Context) {
         null
     }
 
+    /** Encrypted storage for non-key data (dictation history). Never listed in [masked]. */
+    suspend fun putBlob(id: String, value: String) = withContext(Dispatchers.IO) {
+        val cipher = aead().encrypt(value.toByteArray(Charsets.UTF_8), (BLOB_PREFIX + id).toByteArray(Charsets.UTF_8))
+        dataStore.edit { it[stringPreferencesKey(BLOB_PREFIX + id)] = Base64.encodeToString(cipher, Base64.NO_WRAP) }
+    }
+
+    suspend fun getBlob(id: String): String? = withContext(Dispatchers.IO) {
+        val stored = dataStore.data.first()[stringPreferencesKey(BLOB_PREFIX + id)] ?: return@withContext null
+        try {
+            String(aead().decrypt(Base64.decode(stored, Base64.NO_WRAP), (BLOB_PREFIX + id).toByteArray(Charsets.UTF_8)), Charsets.UTF_8)
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "could not decrypt blob: ${e.javaClass.simpleName}")
+            null
+        }
+    }
+
+    suspend fun removeBlob(id: String) = withContext(Dispatchers.IO) {
+        dataStore.edit { it.remove(stringPreferencesKey(BLOB_PREFIX + id)) }
+    }
+
+    /** Ids of all stored API keys (for export). */
+    suspend fun ids(): List<String> = withContext(Dispatchers.IO) {
+        dataStore.data.first().asMap().keys.map { it.name }.filter { it.startsWith(PREFIX) }.map { it.removePrefix(PREFIX) }
+    }
+
     private fun pref(id: String) = stringPreferencesKey(PREFIX + id)
     private fun ad(id: String) = (PREFIX + id).toByteArray(Charsets.UTF_8)
 
@@ -107,6 +132,7 @@ class SecretStore private constructor(context: Context) {
         private const val KEYSET_PREF_FILE = "voiceboard_secrets_keyset_prefs"
         private const val MASTER_KEY_URI = "android-keystore://voiceboard_secrets_master_key"
         private const val PREFIX = "apikey:"
+        private const val BLOB_PREFIX = "blob:"
 
         @Volatile private var instance: SecretStore? = null
 

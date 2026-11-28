@@ -40,6 +40,7 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `app/src/main/java/helium314/keyboard/latin/LatinIME.java` (Phase 6) | `onEvent` / `onTextInput`: keys go to the GIF search query while searching |
 | `app/src/main/java/helium314/keyboard/latin/ClipboardHistoryManager.kt` | never store sensitive clips, copies from password fields, or clips made in incognito |
 | `app/src/main/java/helium314/keyboard/latin/settings/Defaults.kt` | clipboard history kept 60 min by default (HeliBoard: 10) |
+| `app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt` | shows VoiceBoard's first-run steps after HeliBoard's setup wizard |
 | `gradle.properties` | Gradle heap 1 GB → 3 GB (R8 runs out of memory with Tink + OkHttp) |
 | `app/src/main/res/values/gesture_data.xml` | provider authority removed (now generated from the app ID) |
 | `app/src/main/res/values/clip_provider.xml`, `app/src/debug*/res/values/{clip_provider,gesture_data}.xml` | deleted (authorities generated from the app ID) |
@@ -137,6 +138,17 @@ HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
 - GIPHY key: Voice typing › Other services › GIPHY (stored in `SecretStore` as `giphy`).
 - Clipboard: `clipboard/ClipboardRules` (sensitive flag, password fields, incognito); expired clips are also
   cleared when the keyboard opens; pinned clips never expire. History stays on the phone (no sync).
+
+## Onboarding, privacy, polish (Phase 7)
+
+- `settings/Onboarding`: after HeliBoard's wizard (enable + select keyboard), once: voice mode (Groq quick start,
+  or download Whisper Tiny / import on the offline build) and optional extras (Hinglish/Hindi dictionaries,
+  gesture library FAQ, GIPHY key). Done flag in SharedPreferences `voiceboard_onboarding`.
+- `settings/PrivacyScreen`: what goes where, provider privacy links; optional history switch.
+- `ai/DictationHistory`: last 20 dictations, one encrypted blob in `SecretStore` (`blob:` prefix, not listed with
+  keys), off by default, wiped when switched off, never for private fields or voice edits.
+- Per-app style: `DictationPrefs.perAppStyles`; apps listed via a `<queries>` launcher intent (no QUERY_ALL_PACKAGES).
+- `ai/SettingsBackup`: JSON export/import of VoiceBoard settings; API keys only with explicit opt-in + warning.
 
 ## Icons
 

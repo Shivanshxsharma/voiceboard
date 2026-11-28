@@ -61,6 +61,9 @@ object VoiceBoardDestinations {
     const val TIMINGS = "voiceboard_timings"
     const val ON_DEVICE = "voiceboard_on_device"
     const val GIPHY = "voiceboard_giphy"
+    const val PRIVACY = "voiceboard_privacy"
+    const val HISTORY = "voiceboard_history"
+    const val PER_APP = "voiceboard_per_app"
 }
 
 /** Registers VoiceBoard's settings screens. Called from HeliBoard's SettingsNavHost. */
@@ -83,6 +86,15 @@ fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (S
     composable(VoiceBoardDestinations.GIPHY) {
         GiphyScreen(onClickBack = onClickBack)
     }
+    composable(VoiceBoardDestinations.PRIVACY) {
+        PrivacyScreen(onClickBack = onClickBack, onOpenHistory = { navigate(VoiceBoardDestinations.HISTORY) })
+    }
+    composable(VoiceBoardDestinations.HISTORY) {
+        HistoryScreen(onClickBack = onClickBack)
+    }
+    composable(VoiceBoardDestinations.PER_APP) {
+        PerAppScreen(onClickBack = onClickBack)
+    }
     composable(VoiceBoardDestinations.PROVIDER + "{id}") {
         ProviderScreen(providerId = it.arguments?.getString("id").orEmpty(), onClickBack = onClickBack)
     }
@@ -96,6 +108,12 @@ fun VoiceTypingSettingsEntry() {
         description = stringResource(if (BuildConfig.NETWORK_ENABLED) R.string.vb_voice_entry_summary else R.string.vb_on_device_summary),
         onClick = { SettingsDestination.navigateTo(VoiceBoardDestinations.VOICE) },
         icon = R.drawable.vb_ic_mic
+    ) { NextScreenIcon() }
+    Preference(
+        name = stringResource(R.string.vb_privacy_title),
+        description = stringResource(R.string.vb_privacy_entry_summary),
+        onClick = { SettingsDestination.navigateTo(VoiceBoardDestinations.PRIVACY) },
+        icon = R.drawable.vb_ic_shield
     ) { NextScreenIcon() }
 }
 
@@ -156,7 +174,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                 if (!BuildConfig.NETWORK_ENABLED) {
                     // offline build: on-device speech + rule cleanup only
                     OnDeviceEntry(onDeviceLabel, onOpenOnDevice)
-                    DictationSection()
+                    DictationSection { SettingsDestination.navigateTo(VoiceBoardDestinations.PER_APP) }
                     AdvancedSection(onOpenTimings)
                     return@Column
                 }
@@ -200,7 +218,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
 
                 OnDeviceEntry(onDeviceLabel, onOpenOnDevice)
 
-                DictationSection()
+                DictationSection { SettingsDestination.navigateTo(VoiceBoardDestinations.PER_APP) }
 
                 PreferenceCategory(stringResource(R.string.vb_providers))
                 presets.forEach { preset ->

@@ -121,6 +121,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                         SettingsNavHost(onClickBack = { this.finish() })
                         if (showWelcomeWizard) {
                             WelcomeWizard(close = { showWelcomeWizard = false }, finish = this::finish)
+                        } else if (com.shivansh.voiceboard.settings.voiceBoardOnboarding()) { // VoiceBoard: first-run steps
                         } else if (crashReports.isNotEmpty()) {
                             val ctx = LocalContext.current
                             ConfirmationDialog(

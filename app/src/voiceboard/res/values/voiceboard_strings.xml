@@ -209,4 +209,86 @@
     <string name="vb_giphy_privacy">GIF searches go to GIPHY, and only when you open the GIF tab, scroll or search. No analytics or user ID are sent with them.</string>
     <string name="vb_gif_rating">Content rating</string>
     <string name="vb_giphy_get_key">Get a GIPHY key</string>
+
+    <!-- Onboarding -->
+    <string name="vb_ob_voice_title">Set up voice typing</string>
+    <string name="vb_ob_voice_intro">Speak and VoiceBoard types clean text. Pick how your voice is turned into text. You can change this any time in Settings › Voice typing.</string>
+    <string name="vb_ob_cloud_title">Cloud · fastest</string>
+    <string name="vb_ob_cloud_text">Uses your own free Groq key. Your voice goes straight from your phone to Groq, only while you dictate.</string>
+    <string name="vb_ob_cloud_get_key">Get a free Groq key</string>
+    <string name="vb_ob_cloud_ready">Groq is ready. Tap the mic in the suggestion strip to dictate.</string>
+    <string name="vb_ob_private_title">Private · on this phone</string>
+    <string name="vb_ob_private_text">Speech recognition runs on your phone, also in airplane mode. Needs a one-time download of %s.</string>
+    <string name="vb_ob_private_text_offline">Speech recognition runs on your phone. This build has no internet access, so you download the model files in your browser and import them.</string>
+    <string name="vb_ob_private_download">Download Whisper Tiny</string>
+    <string name="vb_ob_private_setup">Set up on-device voice</string>
+    <string name="vb_ob_private_ready">On-device voice is ready.</string>
+    <string name="vb_ob_next">Next</string>
+    <string name="vb_ob_skip">Skip for now</string>
+    <string name="vb_ob_extras_title">Optional extras</string>
+    <string name="vb_ob_hinglish_title">Hinglish and Hindi</string>
+    <string name="vb_ob_hinglish_text">Add the Hinglish (hi_ZZ) or Hindi keyboard under Languages. For suggestions and emoji search, download these dictionaries, then add them in Settings › Dictionaries.</string>
+    <string name="vb_ob_languages">Open Languages</string>
+    <string name="vb_ob_dictionaries">Open Dictionaries</string>
+    <string name="vb_ob_gesture_title">Swipe (glide) typing</string>
+    <string name="vb_ob_gesture_text">Swipe typing needs a gesture library that VoiceBoard can\'t include, because it is closed source. You can load it yourself; the HeliBoard FAQ explains where to get it.</string>
+    <string name="vb_ob_gesture_how">How to get it</string>
+    <string name="vb_ob_gesture_load">Load the library</string>
+    <string name="vb_ob_gif_title">GIFs</string>
+    <string name="vb_ob_gif_text">Add a free GIPHY key to get a GIF tab next to the emojis.</string>
+    <string name="vb_ob_gif_add">Add GIPHY key</string>
+    <string name="vb_ob_done">Done</string>
+    <string name="vb_ob_privacy_line">No account, no ads, no tracking. What you type never leaves your phone.</string>
+
+    <!-- Privacy screen -->
+    <string name="vb_privacy_title">Privacy</string>
+    <string name="vb_privacy_entry_summary">What stays on your phone and what goes where</string>
+    <string name="vb_pv_typing_title">What you type</string>
+    <string name="vb_pv_typing">Never leaves your phone. Suggestions, autocorrect, learned words and clipboard history are all kept on this phone. There is no VoiceBoard server and no account.</string>
+    <string name="vb_pv_voice_title">Your voice</string>
+    <string name="vb_pv_voice">Only recorded after you tap the mic, and only kept in memory. With a cloud provider, the recording goes straight from your phone to that provider and is wiped as soon as the request finishes. With on-device voice, it never leaves the phone.</string>
+    <string name="vb_pv_cleanup_title">Cleanup</string>
+    <string name="vb_pv_cleanup">The transcript (not the audio) goes to your cleanup provider, with your custom vocabulary and the name of the app you are typing in. Basic rules cleanup runs on the phone.</string>
+    <string name="vb_pv_private_fields_title">Passwords and private fields</string>
+    <string name="vb_pv_private_fields">Cloud voice typing is never offered in password fields or in fields where the app asks for incognito typing. Nothing typed there is learned or saved to clipboard history.</string>
+    <string name="vb_pv_keys_title">Your API keys</string>
+    <string name="vb_pv_keys">Encrypted on this phone with a key from Android\'s secure hardware, never shown in full again, never logged and never included in backups.</string>
+    <string name="vb_pv_gifs_title">GIFs</string>
+    <string name="vb_pv_gifs">GIF searches go to GIPHY, and only when you open the GIF tab, scroll or search.</string>
+    <string name="vb_pv_network_title">When VoiceBoard uses the internet</string>
+    <string name="vb_pv_network">Only when you dictate with a cloud provider, tap Test key or Fetch models, download a speech model, or use the GIF tab. Nothing runs in the background. The offline build has no internet permission at all.</string>
+    <string name="vb_pv_no_tracking_title">No tracking</string>
+    <string name="vb_pv_no_tracking">No analytics, crash-reporting services, ads or trackers. Logs stay on the phone unless you export them yourself.</string>
+    <string name="vb_pv_providers_title">Provider privacy policies</string>
+    <string name="vb_pv_providers">Free tiers of some providers may use your data to improve their models. Check the provider\'s terms.</string>
+    <string name="vb_pv_hugging_face">Hugging Face (speech model downloads)</string>
+    <string name="vb_pv_history_title">Dictation history</string>
+    <string name="vb_pv_history_switch">Keep the last 20 dictations</string>
+    <string name="vb_pv_history_summary">Off by default. Stored encrypted on this phone so you can copy an old dictation again.</string>
+    <string name="vb_history_title">Recent dictations</string>
+    <string name="vb_history_empty">Nothing saved yet</string>
+    <string name="vb_history_copy">Copy</string>
+    <string name="vb_history_copied">Copied</string>
+    <string name="vb_history_clear">Delete all</string>
+
+    <!-- Per-app style -->
+    <string name="vb_per_app">Style per app</string>
+    <string name="vb_per_app_summary_none">Same style everywhere</string>
+    <string name="vb_per_app_summary">%d apps with their own style</string>
+    <string name="vb_per_app_intro">Pick a cleanup style for specific apps, like casual for WhatsApp and formal for Gmail. Other apps use your main style.</string>
+    <string name="vb_per_app_add">Add an app</string>
+    <string name="vb_per_app_remove">Remove</string>
+    <string name="vb_per_app_suggestions">Suggestions</string>
+
+    <!-- Export / import -->
+    <string name="vb_backup_title">Export / import VoiceBoard settings</string>
+    <string name="vb_backup_summary">Providers, models, voice and GIF settings as a JSON file. API keys are left out unless you choose otherwise.</string>
+    <string name="vb_export">Export</string>
+    <string name="vb_import">Import</string>
+    <string name="vb_export_keys">Include API keys</string>
+    <string name="vb_export_keys_warning">The file will contain your API keys in plain text. Anyone who gets the file can use them. Keep it somewhere safe and delete it when you are done.</string>
+    <string name="vb_export_done">Settings exported</string>
+    <string name="vb_import_done">Settings imported</string>
+    <string name="vb_import_done_keys">Settings and %d API keys imported</string>
+    <string name="vb_import_failed">That isn\'t a VoiceBoard settings file</string>
 </resources>
