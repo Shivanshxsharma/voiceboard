@@ -30,8 +30,26 @@
         "suggestedModels": [
           "llama-3.3-70b-versatile",
           "llama-3.1-8b-instant",
-          "openai/gpt-oss-20b",
-          "openai/gpt-oss-120b"
+          "openai/gpt-oss-120b",
+          "openai/gpt-oss-20b"
+        ],
+        "models": [
+          {
+            "id": "llama-3.1-8b-instant",
+            "tier": "fast"
+          },
+          {
+            "id": "llama-3.3-70b-versatile",
+            "tier": "recommended"
+          },
+          {
+            "id": "openai/gpt-oss-120b",
+            "tier": "best",
+            "extras": {
+              "reasoning_effort": "low"
+            },
+            "note": "reasoning model"
+          }
         ]
       },
       "keyTest": "models",
@@ -39,7 +57,7 @@
       "keyHint": "gsk_…",
       "privacyUrl": "https://groq.com/privacy-policy",
       "note": "Fastest speech-to-text. whisper-large-v3-turbo is quick; whisper-large-v3 is more accurate. Recommended to start with.",
-      "verified": "2026-11-28"
+      "verified": "2026-11-29"
     },
     {
       "id": "gemini",
@@ -59,14 +77,32 @@
         "singlePass": true
       },
       "llm": {
-        "defaultModel": "gemini-3.5-flash-lite",
+        "defaultModel": "gemini-4-hydrogen",
         "suggestedModels": [
+          "gemini-4-hydrogen",
           "gemini-3.5-flash-lite",
-          "gemini-3.8-flash"
+          "gemini-3.8-flash",
+          "gemini-4-argon"
         ],
         "requestExtras": {
           "reasoning_effort": "minimal"
-        }
+        },
+        "models": [
+          {
+            "id": "gemini-3.5-flash-lite",
+            "tier": "fast"
+          },
+          {
+            "id": "gemini-4-hydrogen",
+            "tier": "recommended",
+            "note": "free tier"
+          },
+          {
+            "id": "gemini-4-argon",
+            "tier": "best",
+            "note": "paid only"
+          }
+        ]
       },
       "keyTest": "models",
       "keyUrl": "https://aistudio.google.com/apikey",
@@ -74,7 +110,7 @@
       "privacyUrl": "https://ai.google.dev/gemini-api/terms",
       "note": "Hears audio directly, so it can transcribe and clean up in one request.",
       "privacyNote": "On the free (unpaid) quota, Google uses what you send to improve its products, and human reviewers may read it. A paid Gemini API account does not.",
-      "verified": "2026-11-28"
+      "verified": "2026-11-29"
     },
     {
       "id": "mistral",
@@ -101,14 +137,24 @@
         "defaultModel": "mistral-small-latest",
         "suggestedModels": [
           "mistral-small-latest",
-          "mistral-medium-latest"
+          "mistral-large-latest"
+        ],
+        "models": [
+          {
+            "id": "mistral-small-latest",
+            "tier": "recommended"
+          },
+          {
+            "id": "mistral-large-latest",
+            "tier": "best"
+          }
         ]
       },
       "keyTest": "models",
       "keyUrl": "https://console.mistral.ai/api-keys",
       "privacyUrl": "https://legal.mistral.ai/terms/privacy-policy",
       "note": "Voxtral transcription can be steered with your custom vocabulary.",
-      "verified": "2026-11-28"
+      "verified": "2026-11-29"
     },
     {
       "id": "zai",
@@ -130,20 +176,33 @@
         "suggestedModels": [
           "glm-4.7-flash",
           "glm-4.5-flash",
-          "glm-5.3-flash"
+          "glm-5.3-flash",
+          "glm-5.3"
         ],
         "requestExtras": {
           "thinking": {
             "type": "disabled"
           }
-        }
+        },
+        "models": [
+          {
+            "id": "glm-4.7-flash",
+            "tier": "recommended",
+            "note": "free"
+          },
+          {
+            "id": "glm-5.3",
+            "tier": "best",
+            "note": "paid"
+          }
+        ]
       },
       "keyTest": "completion",
       "listsModels": false,
       "keyUrl": "https://z.ai/manage-apikey/apikey-list",
       "privacyUrl": "https://docs.z.ai/legal-agreement/privacy-policy",
       "note": "Text cleanup only. GLM-4.7-Flash is free. The China endpoint (open.bigmodel.cn) needs Chinese phone verification, so the international endpoint is the default.",
-      "verified": "2026-11-28"
+      "verified": "2026-11-29"
     },
     {
       "id": "nvidia",
@@ -160,14 +219,24 @@
           "chat_template_kwargs": {
             "enable_thinking": false
           }
-        }
+        },
+        "models": [
+          {
+            "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+            "tier": "recommended"
+          },
+          {
+            "id": "nvidia/nemotron-3-ultra-550b-a55b",
+            "tier": "best"
+          }
+        ]
       },
       "keyTest": "completion",
       "keyUrl": "https://build.nvidia.com/settings/api-keys",
       "keyHint": "nvapi-…",
       "privacyUrl": "https://www.nvidia.com/en-us/about-nvidia/privacy-policy/",
       "note": "Text cleanup only. The free endpoint is credit-metered and meant for trying things out, so it works best as a backup provider.",
-      "verified": "2026-11-28"
+      "verified": "2026-11-29"
     },
     {
       "id": "custom",

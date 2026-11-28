@@ -26,7 +26,7 @@ class HttpProviderFactory(private val client: OkHttpClient) : ProviderFactory {
 
     override fun llm(preset: ProviderPreset, config: ProviderConfig, apiKey: String): LlmProvider? {
         val llm = preset.llm ?: return null
-        return OpenAiCompatibleLlmProvider(preset.id, config.baseUrl(preset), apiKey, llm.requestExtras, client)
+        return OpenAiCompatibleLlmProvider(preset.id, config.baseUrl(preset), apiKey, { model -> llm.extrasFor(model) }, client)
     }
 
     override fun singlePass(preset: ProviderPreset, config: ProviderConfig, apiKey: String): SinglePassProvider? {

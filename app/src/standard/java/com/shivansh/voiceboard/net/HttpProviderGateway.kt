@@ -32,7 +32,7 @@ class HttpProviderGateway(private val client: OkHttpClient) : ProviderGateway {
                         ?: throw ProviderException(ProviderErrorKind.BAD_REQUEST, detail = "Set a text model first")
                     val messages = buildJsonArray { add(ChatCompletions.userMessage("Reply with OK.")) }
                     // any well-formed answer proves the key; the content itself may be empty with so few tokens
-                    val response = ChatCompletions.send(client, baseUrl, apiKey, model, messages, 8, preset.llm?.requestExtras)
+                    val response = ChatCompletions.send(client, baseUrl, apiKey, model, messages, 8, preset.llm?.extrasFor(model))
                     if (response["choices"] !is JsonArray)
                         throw ProviderException(ProviderErrorKind.BAD_RESPONSE, detail = "No choices in the response")
                     null

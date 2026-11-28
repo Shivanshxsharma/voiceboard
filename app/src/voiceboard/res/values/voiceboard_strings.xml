@@ -291,4 +291,18 @@
     <string name="vb_import_done">Settings imported</string>
     <string name="vb_import_done_keys">Settings and %d API keys imported</string>
     <string name="vb_import_failed">That isn\'t a VoiceBoard settings file</string>
+
+    <!-- Cleanup quality -->
+    <string name="vb_quality">Cleanup quality</string>
+    <string name="vb_quality_fast">Fast</string>
+    <string name="vb_quality_fast_summary">Quickest answers; best for short messages</string>
+    <string name="vb_quality_balanced">Balanced</string>
+    <string name="vb_quality_balanced_summary">Recommended: good writing at near-instant speed</string>
+    <string name="vb_quality_best">Best</string>
+    <string name="vb_quality_best_summary">Most careful rewriting; slower and often paid</string>
+    <string name="vb_quality_custom">Custom</string>
+    <string name="vb_quality_custom_summary">Use the model set on each provider\'s page</string>
+    <string name="vb_tier_fast">Fast</string>
+    <string name="vb_tier_recommended">Recommended</string>
+    <string name="vb_tier_best">Best quality</string>
 </resources>

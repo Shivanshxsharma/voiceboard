@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.shivansh.voiceboard.ai.CleanupQuality
 import com.shivansh.voiceboard.ai.DictationPrefs
 import com.shivansh.voiceboard.ondevice.ModelStore
 import com.shivansh.voiceboard.ondevice.OnDeviceModels
@@ -158,7 +159,8 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
         if (id == VoiceRouting.RULES) return ctx.getString(R.string.vb_rules_cleanup)
         val preset = presets.firstOrNull { it.id == id } ?: return null
         val config = configs[preset.id] ?: ProviderConfig()
-        val model = if (forStt) config.sttModel(preset) else config.llmModel(preset)
+        val model = if (forStt) config.sttModel(preset)
+            else routing.cleanupQuality.tier?.let { preset.llm?.modelFor(it)?.id } ?: config.llmModel(preset)
         return ctx.getString(R.string.vb_routing_value, preset.name, model ?: "?")
     }
 
@@ -194,6 +196,12 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                     },
                     onClick = { dialog = "llm" },
                 )
+                if (routing.cleanupProvider != VoiceRouting.NO_CLEANUP && routing.cleanupProvider != VoiceRouting.RULES)
+                    Preference(
+                        name = stringResource(R.string.vb_quality),
+                        description = qualityName(routing.cleanupQuality) + " · " + qualitySummary(routing.cleanupQuality),
+                        onClick = { dialog = "quality" },
+                    )
                 val sttPreset = presets.firstOrNull { it.id == routing.sttProvider }
                 if (sttPreset?.stt?.singlePass == true && routing.cleanupProvider != VoiceRouting.NO_CLEANUP) {
                     SwitchRow(stringResource(R.string.vb_single_pass), stringResource(R.string.vb_single_pass_summary), routing.singlePass) { on ->
@@ -273,6 +281,14 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                 if (id == VoiceRouting.NO_CLEANUP) stringResource(R.string.vb_cleanup_none) else label(id, false) ?: id
             },
         )
+        "quality" -> ListPickerDialog(
+            onDismissRequest = { dialog = null },
+            items = CleanupQuality.entries,
+            selectedItem = routing.cleanupQuality,
+            onItemSelected = { q -> scope.launch { settings.updateRouting { it.copy(cleanupQuality = q) } } },
+            title = { Text(stringResource(R.string.vb_quality)) },
+            getItemName = { qualityName(it) + " · " + qualitySummary(it) },
+        )
         "stt_order" -> ReorderDialog(
             onDismissRequest = { dialog = null },
             onConfirmed = { list -> scope.launch { settings.updateRouting { it.copy(sttProvider = list.first(), sttOrder = list) } } },
@@ -291,6 +307,26 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
         )
     }
 }
+
+@Composable
+internal fun qualityName(q: CleanupQuality) = stringResource(
+    when (q) {
+        CleanupQuality.FAST -> R.string.vb_quality_fast
+        CleanupQuality.BALANCED -> R.string.vb_quality_balanced
+        CleanupQuality.BEST -> R.string.vb_quality_best
+        CleanupQuality.CUSTOM -> R.string.vb_quality_custom
+    }
+)
+
+@Composable
+internal fun qualitySummary(q: CleanupQuality) = stringResource(
+    when (q) {
+        CleanupQuality.FAST -> R.string.vb_quality_fast_summary
+        CleanupQuality.BALANCED -> R.string.vb_quality_balanced_summary
+        CleanupQuality.BEST -> R.string.vb_quality_best_summary
+        CleanupQuality.CUSTOM -> R.string.vb_quality_custom_summary
+    }
+)
 
 /** Row that opens the on-device voice screen; shows the model in use. */
 @Composable

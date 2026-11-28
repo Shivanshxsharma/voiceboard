@@ -130,7 +130,7 @@ class VoiceEngine(private val context: Context) {
             val p = presets.first { it.id == id }
             val c = configs[id] ?: ProviderConfig()
             val llm = factory.llm(p, c, key(id) ?: return@mapNotNull null) ?: return@mapNotNull null
-            LlmTarget(llm, c.llmModel(p) ?: return@mapNotNull null)
+            LlmTarget(llm, cleanupModel(p, c, routing.cleanupQuality) ?: return@mapNotNull null)
         }
         val primaryStt = presets.firstOrNull { it.id == sttIds.firstOrNull() }
         val singlePass = if (routing.singlePass && !cleanupOff && !rules && primaryStt?.stt?.singlePass == true)
@@ -139,6 +139,10 @@ class VoiceEngine(private val context: Context) {
         // the cleanup list is kept even with cleanup off: voice editing needs an LLM
         return Plan(stt, cleanup, singlePass, cleanupOff, rules = rules)
     }
+
+    /** The curated model for the chosen quality, or the provider's own model setting for CUSTOM. */
+    private fun cleanupModel(preset: ProviderPreset, config: ProviderConfig, quality: CleanupQuality): String? =
+        quality.tier?.let { preset.llm?.modelFor(it)?.id } ?: config.llmModel(preset)
 
     suspend fun transcribe(plan: Plan, audio: ByteArray, mimeType: String, prefs: DictationPrefs): Result<ChainResult<String>> {
         val hints = SttHints.from(prefs)

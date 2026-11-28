@@ -23,7 +23,8 @@ class OpenAiCompatibleLlmProvider(
     override val id: String,
     private val baseUrl: String,
     private val apiKey: String,
-    private val extras: JsonObject?,
+    /** Request tweaks for a model (the provider's, plus the curated model's own). */
+    private val extrasFor: (String) -> JsonObject?,
     private val client: OkHttpClient,
 ) : LlmProvider {
 
@@ -32,7 +33,7 @@ class OpenAiCompatibleLlmProvider(
             if (system.isNotBlank()) add(ChatCompletions.systemMessage(system))
             add(ChatCompletions.userMessage(user))
         }
-        ChatCompletions.content(ChatCompletions.send(client, baseUrl, apiKey, model, messages, maxTokens, extras))
+        ChatCompletions.content(ChatCompletions.send(client, baseUrl, apiKey, model, messages, maxTokens, extrasFor(model)))
     }
 
     override suspend fun listModels(): Result<List<String>> = HttpProviderGateway(client).listModels(baseUrl, apiKey)

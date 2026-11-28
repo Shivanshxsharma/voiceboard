@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import com.shivansh.voiceboard.ai.ModelTier
 import com.shivansh.voiceboard.ai.ProviderConfig
 import com.shivansh.voiceboard.ai.ProviderErrorKind
 import com.shivansh.voiceboard.ai.ProviderException
@@ -252,10 +253,16 @@ private fun ColumnScope.ProviderForm(
         )
     }
     preset.llm?.let { llm ->
+        val tierNames = mapOf(
+            ModelTier.FAST to stringResource(R.string.vb_tier_fast),
+            ModelTier.RECOMMENDED to stringResource(R.string.vb_tier_recommended),
+            ModelTier.BEST to stringResource(R.string.vb_tier_best),
+        )
         ModelField(
             label = stringResource(R.string.vb_llm_model),
             value = llmModel,
-            suggestions = (llm.suggestedModels + config.fetchedModels).distinct(),
+            suggestions = (llm.models.map { it.id } + llm.suggestedModels + config.fetchedModels).distinct(),
+            tags = llm.models.associate { m -> m.id to listOfNotNull(tierNames[m.tier], m.note).joinToString(" · ") },
             onChange = { m ->
                 llmModel = m
                 scope.launch { settings.updateProvider(preset.id) { it.copy(llmModel = m.takeIf { v -> v.isNotBlank() && v != llm.defaultModel }) } }
@@ -349,7 +356,7 @@ internal fun ResultLine(ok: Boolean, message: String, modifier: Modifier = Modif
 }
 
 @Composable
-private fun ModelField(label: String, value: String, suggestions: List<String>, onChange: (String) -> Unit) {
+private fun ModelField(label: String, value: String, suggestions: List<String>, tags: Map<String, String> = emptyMap(), onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         OutlinedTextField(
@@ -369,7 +376,15 @@ private fun ModelField(label: String, value: String, suggestions: List<String>, 
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             suggestions.forEach { model ->
-                DropdownMenuItem(text = { Text(model) }, onClick = { expanded = false; onChange(model) })
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(model)
+                            tags[model]?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                        }
+                    },
+                    onClick = { expanded = false; onChange(model) }
+                )
             }
         }
     }

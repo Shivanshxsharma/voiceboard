@@ -47,6 +47,28 @@ class ProviderPresetsTest {
         assertFalse(presets.first { it.id == "zai" }.listsModels)
     }
 
+    @Test fun `curated cleanup models and quality presets`() {
+        presets.filter { !it.custom }.forEach { p ->
+            assertTrue(p.llm!!.models.isNotEmpty(), "${p.id} has curated models")
+            ModelTier.entries.forEach { t -> assertNotNull(p.llm!!.modelFor(t), "${p.id} $t") }
+        }
+        val groq = presets.first { it.id == "groq" }.llm!!
+        assertEquals("llama-3.1-8b-instant", groq.modelFor(ModelTier.FAST)!!.id)
+        assertEquals("llama-3.3-70b-versatile", groq.modelFor(ModelTier.RECOMMENDED)!!.id)
+        assertEquals("openai/gpt-oss-120b", groq.modelFor(ModelTier.BEST)!!.id)
+        // reasoning model gets its own tweak; others get none
+        assertEquals("low", (groq.extrasFor("openai/gpt-oss-120b")!!["reasoning_effort"] as kotlinx.serialization.json.JsonPrimitive).content)
+        assertNull(groq.extrasFor("llama-3.3-70b-versatile"))
+        // Gemini: provider extras stay, Hydrogen is the balanced pick
+        val gemini = presets.first { it.id == "gemini" }.llm!!
+        assertEquals("gemini-4-hydrogen", gemini.modelFor(ModelTier.RECOMMENDED)!!.id)
+        assertEquals("minimal", (gemini.extrasFor("gemini-4-hydrogen")!!["reasoning_effort"] as kotlinx.serialization.json.JsonPrimitive).content)
+        // Mistral has no "fast" tier: falls back to its recommended model
+        assertEquals("mistral-small-latest", presets.first { it.id == "mistral" }.llm!!.modelFor(ModelTier.FAST)!!.id)
+        assertEquals(ModelTier.RECOMMENDED, CleanupQuality.BALANCED.tier)
+        assertNull(CleanupQuality.CUSTOM.tier)
+    }
+
     @Test fun `config falls back to preset defaults`() {
         val groq = presets.first { it.id == "groq" }
         val empty = ProviderConfig()

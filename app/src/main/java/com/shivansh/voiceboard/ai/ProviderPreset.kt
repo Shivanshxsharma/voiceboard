@@ -39,16 +39,53 @@ data class SttCapability(
     val singlePass: Boolean = false,
 )
 
+/** How a curated model is positioned. */
+@Serializable
+enum class ModelTier {
+    @SerialName("fast") FAST,
+    @SerialName("recommended") RECOMMENDED,
+    @SerialName("best") BEST,
+}
+
+/** A model checked against the provider's docs, with its tier and request tweaks of its own. */
+@Serializable
+data class ModelChoice(
+    val id: String,
+    val tier: ModelTier,
+    /** Merged over the provider's [LlmCapability.requestExtras] for this model only. */
+    val extras: JsonObject? = null,
+    /** Short note shown in the model picker, e.g. "free tier". */
+    val note: String? = null,
+)
+
 @Serializable
 data class LlmCapability(
     val defaultModel: String,
     val suggestedModels: List<String> = emptyList(),
+    /** Curated cleanup models, used by the Fast / Balanced / Best quality presets. */
+    val models: List<ModelChoice> = emptyList(),
     /**
      * Extra fields merged into every chat/completions request, e.g. to turn off "thinking" for speed.
      * If the provider rejects a request with these (HTTP 400), it is retried once without them.
      */
     val requestExtras: JsonObject? = null,
-)
+) {
+    /** The curated model for [tier], falling back to the nearest tier this provider has. */
+    fun modelFor(tier: ModelTier): ModelChoice? {
+        val order = when (tier) {
+            ModelTier.FAST -> listOf(ModelTier.FAST, ModelTier.RECOMMENDED, ModelTier.BEST)
+            ModelTier.RECOMMENDED -> listOf(ModelTier.RECOMMENDED, ModelTier.FAST, ModelTier.BEST)
+            ModelTier.BEST -> listOf(ModelTier.BEST, ModelTier.RECOMMENDED, ModelTier.FAST)
+        }
+        return order.firstNotNullOfOrNull { t -> models.firstOrNull { it.tier == t } }
+    }
+
+    /** Provider extras with [modelId]'s own extras on top. */
+    fun extrasFor(modelId: String): JsonObject? {
+        val own = models.firstOrNull { it.id == modelId }?.extras ?: return requestExtras
+        return JsonObject((requestExtras ?: JsonObject(emptyMap())) + own)
+    }
+}
 
 @Serializable
 data class BaseUrlOption(val label: String, val url: String, val note: String? = null)

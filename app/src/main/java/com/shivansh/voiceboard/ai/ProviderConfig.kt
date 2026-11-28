@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.shivansh.voiceboard.ai
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** The user's settings for one provider. Null fields fall back to the preset's defaults. */
@@ -32,6 +33,8 @@ data class VoiceRouting(
     val cleanupOrder: List<String> = emptyList(),
     /** Gemini only: transcribe and clean up in one request. */
     val singlePass: Boolean = false,
+    /** Which curated cleanup model to use; CUSTOM = each provider's own model setting. */
+    val cleanupQuality: CleanupQuality = CleanupQuality.BALANCED,
 ) {
     companion object {
         const val ON_DEVICE = "on_device"
@@ -39,6 +42,14 @@ data class VoiceRouting(
         /** Rule-based cleanup on the phone (fillers, self-corrections, punctuation); no LLM. */
         const val RULES = "rules"
     }
+}
+
+@Serializable
+enum class CleanupQuality(val tier: ModelTier?) {
+    @SerialName("fast") FAST(ModelTier.FAST),
+    @SerialName("balanced") BALANCED(ModelTier.RECOMMENDED),
+    @SerialName("best") BEST(ModelTier.BEST),
+    @SerialName("custom") CUSTOM(null),
 }
 
 /** URL helpers shared by the settings UI and the network layer. */
