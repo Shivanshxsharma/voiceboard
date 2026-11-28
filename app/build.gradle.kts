@@ -10,11 +10,15 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "helium314.keyboard"
-        minSdk = 21
+        applicationId = "com.shivansh.voiceboard" // VoiceBoard (was helium314.keyboard)
+        minSdk = 24 // VoiceBoard: Tink, OkHttp and DataStore need 23+ (HeliBoard: 21)
         targetSdk = 37
-        versionCode = 4201
-        versionName = "4.2"
+        versionCode = 1 // VoiceBoard's own release counter
+        versionName = "0.1.0"
+        // HeliBoard version this fork is based on. AppUpgrade compares stored version codes against
+        // HeliBoard's numbering, so it uses this instead of versionCode. Update it when merging upstream.
+        buildConfigField("int", "HELIBOARD_VERSION_CODE", "4201")
+        buildConfigField("String", "HELIBOARD_VERSION_NAME", "\"4.2\"")
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -64,18 +68,49 @@ android {
                 variant.proguardFiles.add(project.layout.buildDirectory.file(project.buildFile.parent + "/dontoptimize.pro"))
                 variant.proguardFiles.add(project.layout.buildDirectory.file(project.buildFile.parent + "/proguard-rules.pro"))
             }
+            // VoiceBoard: content provider authorities follow the application ID, so the standard,
+            // offline and debug builds (and stock HeliBoard) can all be installed side by side
+            for ((name, suffix) in listOf("clipboard_provider_authority" to ".clipprovider", "gesture_data_provider_authority" to ".provider")) {
+                variant.resValues.put(
+                    variant.makeResValueKey("string", name),
+                    variant.applicationId.map { com.android.build.api.variant.ResValue(it + suffix) }
+                )
+            }
             variant.outputs.forEach { output ->
                 if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
-                    output.outputFileName = "HeliBoard_${defaultConfig.versionName}-${variant.buildType}.apk"
+                    output.outputFileName = "VoiceBoard_${defaultConfig.versionName}-${variant.flavorName}-${variant.buildType}.apk"
                 }
             }
         }
+    }
+
+    // VoiceBoard flavors. "standard" may use the network (only for user-started voice
+    // dictation, key tests and GIF search). "offline" has no INTERNET permission at all.
+    flavorDimensions += "network"
+    productFlavors {
+        create("standard") {
+            dimension = "network"
+            buildConfigField("boolean", "NETWORK_ENABLED", "true")
+        }
+        create("offline") {
+            dimension = "network"
+            applicationIdSuffix = ".offline"
+            versionNameSuffix = "-offline"
+            buildConfigField("boolean", "NETWORK_ENABLED", "false")
+        }
+    }
+
+    sourceSets {
+        // branding overlay shared by all flavors (flavor resources override main resources)
+        getByName("standard").res.directories.add("src/voiceboard/res")
+        getByName("offline").res.directories.add("src/voiceboard/res")
     }
 
     buildFeatures {
         viewBinding = true
         buildConfig = true
         compose = true
+        resValues = true // VoiceBoard: provider authorities are generated from the app ID
     }
 
     externalNativeBuild {

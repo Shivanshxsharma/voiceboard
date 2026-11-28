@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VoiceBoard "standard" flavor. SPDX-License-Identifier: GPL-3.0-only -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Used only for: voice dictation the user started, "Test key" / "Fetch models",
+         and GIF search. Typed text never leaves the device. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- API keys must never end up in a cloud or device-to-device backup -->
+    <application
+        android:allowBackup="false"
+        tools:replace="android:allowBackup" />
+</manifest>

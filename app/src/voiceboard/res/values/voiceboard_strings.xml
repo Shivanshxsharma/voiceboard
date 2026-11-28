@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VoiceBoard's own user-visible strings. SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="voiceboard_credits_title">Credits</string>
+    <string name="voiceboard_credits_summary">VoiceBoard is a fork of HeliBoard, which builds on OpenBoard and the Android Open Source Project\'s LatinIME. Licensed under GPL-3.0. Tap to view HeliBoard.</string>
+</resources>

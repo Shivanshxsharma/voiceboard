@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VoiceBoard launcher foreground: a keycap with a microphone. SPDX-License-Identifier: GPL-3.0-only -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- key depth -->
+    <path android:fillColor="#FFFF6B4A"
+        android:pathData="M40,30H68A14,14 0,0 1,82 44V72A14,14 0,0 1,68 86H40A14,14 0,0 1,26 72V44A14,14 0,0 1,40 30Z" />
+    <!-- key face -->
+    <path android:fillColor="#FFF4F1FF"
+        android:pathData="M40,24H68A14,14 0,0 1,82 38V66A14,14 0,0 1,68 80H40A14,14 0,0 1,26 66V38A14,14 0,0 1,40 24Z" />
+    <!-- mic capsule -->
+    <path android:fillColor="#FF17122B"
+        android:pathData="M48,42A6,6 0,0 1,60 42V50A6,6 0,0 1,48 50Z" />
+    <!-- mic holder, stem and base -->
+    <path android:strokeColor="#FF17122B"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M43,50A11,11 0,0 0,65 50M54,61V67M48.5,67H59.5" />
+</vector>
