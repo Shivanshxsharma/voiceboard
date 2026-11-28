@@ -66,6 +66,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_SAND = "sand"
         const val THEME_VIOLETTE = "violette"
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
+            *com.shivansh.voiceboard.theme.VoiceBoardThemes.ids(isNight), // VoiceBoard themes first
             if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
             if (prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == STYLE_HOLO) THEME_HOLO_WHITE else null,
@@ -336,7 +337,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     Color.WHITE,
                     keyboardBackground = backgroundImage
                 )
-                else -> { // user-defined theme
+                else -> com.shivansh.voiceboard.theme.VoiceBoardThemes.colors(themeName, themeStyle, hasBorders, backgroundImage) ?: run { // VoiceBoard themes, then user-defined
                     val colorSettings = readUserColors(prefs, themeName)
                     val colors = readUserColorTheme(themeStyle, hasBorders, colorSettings, context, isNight, backgroundImage)
                     if (readUserMoreColors(prefs, themeName) == 2)

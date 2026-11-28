@@ -12,7 +12,8 @@ from PIL import Image, ImageDraw
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "app" / "src" / "voiceboard" / "res"
 SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
-INK, IVORY, CORAL = (23, 18, 43, 255), (244, 241, 255, 255), (255, 107, 74, 255)
+INK, IVORY, CORAL = (0, 0, 0, 255), (44, 44, 46, 255), (198, 244, 50, 255)  # black, graphite face, lime edge
+MIC = (198, 244, 50, 255)  # lime
 SS = 8  # supersampling
 
 
@@ -44,17 +45,17 @@ def render(size: int, round_mask: bool) -> Image.Image:
     rect(26, 24, 82, 80, 14, IVORY)
     # mic capsule
     a, b = q(48, 36), q(60, 56)
-    d.rounded_rectangle([a[0], a[1], b[0], b[1]], radius=6 * k * 0.86, fill=INK)
+    d.rounded_rectangle([a[0], a[1], b[0], b[1]], radius=6 * k * 0.86, fill=MIC)
     w = 3.5 * k * 0.86
     # holder arc (lower half of circle centre (54,50) r 11)
     pts = [q(54 + 11 * math.cos(math.radians(t)), 50 + 11 * math.sin(math.radians(t))) for t in range(0, 181, 3)]
-    d.line(pts, fill=INK, width=round(w), joint="curve")
+    d.line(pts, fill=MIC, width=round(w), joint="curve")
     for x, y in (pts[0], pts[-1]):
-        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=INK)
+        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=MIC)
     for (x0, y0), (x1, y1) in ((q(54, 61), q(54, 67)), (q(48.5, 67), q(59.5, 67))):
-        d.line([x0, y0, x1, y1], fill=INK, width=round(w))
+        d.line([x0, y0, x1, y1], fill=MIC, width=round(w))
         for x, y in ((x0, y0), (x1, y1)):
-            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=INK)
+            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=MIC)
     return img.resize((size, size), Image.LANCZOS)
 
 

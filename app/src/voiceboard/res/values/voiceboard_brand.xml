@@ -2,5 +2,10 @@
 <!-- VoiceBoard branding. These override HeliBoard's values (flavor resources beat main).
      SPDX-License-Identifier: GPL-3.0-only -->
 <resources>
-    <string name="app_slogan" translatable="false">Private keyboard with AI voice typing. Based on HeliBoard.</string>
+    <string name="app_slogan" translatable="false">Private keyboard with AI voice typing</string>
+    <!-- keyboard colour theme names (HeliBoard looks up "theme_name_" + id) -->
+    <string name="theme_name_vb_graphite">Graphite</string>
+    <string name="theme_name_vb_graphite_light">Graphite light</string>
+    <string name="theme_name_vb_ink">Ink</string>
+    <string name="theme_name_vb_paper">Paper</string>
 </resources>

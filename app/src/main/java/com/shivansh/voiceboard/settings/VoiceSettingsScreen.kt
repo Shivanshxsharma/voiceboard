@@ -104,6 +104,7 @@ fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (S
 /** The "Voice typing" row at the top of the main settings screen. */
 @Composable
 fun VoiceTypingSettingsEntry() {
+    BrandHeader()
     Preference(
         name = stringResource(R.string.vb_voice_title),
         description = stringResource(if (BuildConfig.NETWORK_ENABLED) R.string.vb_voice_entry_summary else R.string.vb_on_device_summary),
