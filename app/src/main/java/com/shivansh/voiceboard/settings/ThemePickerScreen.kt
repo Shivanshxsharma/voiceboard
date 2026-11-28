@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -27,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -187,13 +187,13 @@ fun ThemePickerScreen(onClickBack: () -> Unit) {
                     }
                 }
                 FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = rounded, label = { Text(stringResource(R.string.vb_theme_rounded)) }, onClick = {
+                    FilterChip(selected = rounded, label = { Text(stringResource(R.string.vb_theme_rounded)) }, leadingIcon = chipCheck(rounded), colors = chipColors(), onClick = {
                         apply { putString(Settings.PREF_THEME_STYLE, if (rounded) KeyboardTheme.STYLE_MATERIAL else KeyboardTheme.STYLE_ROUNDED) }
                     })
-                    FilterChip(selected = borders, label = { Text(stringResource(R.string.key_borders)) }, onClick = {
+                    FilterChip(selected = borders, label = { Text(stringResource(R.string.key_borders)) }, leadingIcon = chipCheck(borders), colors = chipColors(), onClick = {
                         apply { putBoolean(Settings.PREF_THEME_KEY_BORDERS, !borders) }
                     })
-                    FilterChip(selected = dayNight, label = { Text(stringResource(R.string.vb_theme_follow)) }, onClick = {
+                    FilterChip(selected = dayNight, label = { Text(stringResource(R.string.vb_theme_follow)) }, leadingIcon = chipCheck(dayNight), colors = chipColors(), onClick = {
                         apply { putBoolean(Settings.PREF_THEME_DAY_NIGHT, !dayNight) }
                         editNight = false
                     })
@@ -210,6 +210,18 @@ fun ThemePickerScreen(onClickBack: () -> Unit) {
         }
     }
 }
+
+/** Selected chips get a check and a lime-tinted fill, so on/off is obvious on a black background. */
+private fun chipCheck(selected: Boolean): (@Composable () -> Unit)? = if (!selected) null else {
+    { Icon(painterResource(R.drawable.vb_ic_check), null, modifier = Modifier.size(18.dp)) }
+}
+
+@Composable
+private fun chipColors() = FilterChipDefaults.filterChipColors(
+    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+)
 
 @Composable
 private fun ThemeGrid(title: String, ids: List<String>, selected: String, rounded: Boolean, borders: Boolean, onPick: (String) -> Unit) {
@@ -231,7 +243,7 @@ private fun ThemeGrid(title: String, ids: List<String>, selected: String, rounde
                         .clickable { onPick(id) }
                 ) {
                     Box {
-                        KeyboardPreview(colors, rounded, borders, big = false, modifier = Modifier.fillMaxWidth().aspectRatio(1.35f))
+                        KeyboardPreview(colors, rounded, borders, big = false, modifier = Modifier.fillMaxWidth())
                         if (isSelected)
                             Box(
                                 Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp)

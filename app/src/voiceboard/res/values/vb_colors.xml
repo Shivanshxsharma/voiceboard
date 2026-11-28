@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VoiceBoard brand colours for HeliBoard's setup wizard. SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <color name="setup_background">#FFF2F2F7</color>
+    <color name="setup_step_background">#FFC6F432</color>
+    <color name="setup_text_title">#FF111111</color>
+    <color name="setup_text_action">#FF0B0B0B</color>
+</resources>

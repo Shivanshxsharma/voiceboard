@@ -41,6 +41,10 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `app/src/main/java/helium314/keyboard/latin/ClipboardHistoryManager.kt` | never store sensitive clips, copies from password fields, or clips made in incognito |
 | `app/src/main/java/helium314/keyboard/latin/settings/Defaults.kt` | clipboard history kept 60 min by default (HeliBoard: 10) |
 | `app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt` | shows VoiceBoard's first-run steps after HeliBoard's setup wizard |
+| `app/src/main/java/helium314/keyboard/keyboard/KeyboardTheme.kt` | VoiceBoard colour themes listed first and resolved before user themes |
+| `app/src/main/java/helium314/keyboard/latin/settings/Defaults.kt` (design) | Rounded style, key borders on, Graphite light / Graphite as default day / night themes |
+| `app/src/main/java/helium314/keyboard/latin/utils/Theme.kt` | settings app uses `VoiceBoardBrandTheme` (Graphite and lime) instead of dynamic colours |
+| `README.md` | VoiceBoard's own README; HeliBoard's is kept as `HELIBOARD.md` |
 | `gradle.properties` | Gradle heap 1 GB → 3 GB (R8 runs out of memory with Tink + OkHttp) |
 | `app/src/main/res/values/gesture_data.xml` | provider authority removed (now generated from the app ID) |
 | `app/src/main/res/values/clip_provider.xml`, `app/src/debug*/res/values/{clip_provider,gesture_data}.xml` | deleted (authorities generated from the app ID) |
@@ -149,6 +153,16 @@ HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
   keys), off by default, wiped when switched off, never for private fields or voice edits.
 - Per-app style: `DictationPrefs.perAppStyles`; apps listed via a `<queries>` launcher intent (no QUERY_ALL_PACKAGES).
 - `ai/SettingsBackup`: JSON export/import of VoiceBoard settings; API keys only with explicit opt-in + warning.
+
+## Design (v0.2)
+
+- Brand: Graphite and lime (`theme/BrandTheme.kt`: black/graphite surfaces, lime #C6F432 accent, olive #3F5A00 on
+  light), Space Grotesk headings (`res/font`, OFL in `tools/voiceboard/fonts`), setup wizard colours in
+  `res/values*/vb_colors.xml`.
+- Keyboard themes: `theme/VoiceBoardThemes.kt` (Graphite, Graphite light, Ink, Paper).
+- Theme picker: `settings/ThemePickerScreen.kt` (previews drawn from each theme's colours).
+- Cleanup quality presets: `CleanupQuality` + curated `models` per provider in `providers.json`.
+- README art: `art/readme/*.png` (emulator screenshots), banner from `tools/voiceboard/render_readme_banner.py`.
 
 ## Icons
 
