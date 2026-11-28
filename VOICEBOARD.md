@@ -35,6 +35,7 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `app/src/main/java/helium314/keyboard/latin/LatinIME.java` | calls `VoiceBoardIme` on create/destroy, strip setup, start/finish input view, voice key; public `getInputLogic()` |
 | `app/src/main/java/helium314/keyboard/latin/InputAttributes.java` | voice key also shows when VoiceBoard dictation is usable in the field |
 | `app/src/main/java/helium314/keyboard/keyboard/KeyboardSwitcher.java`, `PopupKeysKeyboardView.java` | voice key enabled for VoiceBoard dictation too |
+| `app/build.gradle.kts` (Phase 5) | sherpa-onnx AAR fetched by `fetchSherpaOnnx` (SHA-256 checked, `app/libs/`, not in git); `voiceboard-rules.pro`; `-Pvoiceboard.abi=` |
 | `gradle.properties` | Gradle heap 1 GB → 3 GB (R8 runs out of memory with Tink + OkHttp) |
 | `app/src/main/res/values/gesture_data.xml` | provider authority removed (now generated from the app ID) |
 | `app/src/main/res/values/clip_provider.xml`, `app/src/debug*/res/values/{clip_provider,gesture_data}.xml` | deleted (authorities generated from the app ID) |
@@ -108,6 +109,24 @@ HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
 - `ime/FieldRules`: no cloud voice in password fields or fields with `IME_FLAG_NO_PERSONALIZED_LEARNING`.
 - `ime/MicPermissionActivity`: transparent; asks for RECORD_AUDIO on the keyboard's behalf.
 - Timings (numbers only) are kept on the phone: Voice typing › Recent timings.
+
+## On-device voice (Phase 5)
+
+- Engine: sherpa-onnx 2.0.3 (`static-link-onnxruntime` AAR) with Whisper tiny/base/small int8 models,
+  pinned to Hugging Face revisions and SHA-256 (`ondevice/OnDeviceModels`). Models are never bundled.
+- `ondevice/ModelStore`: download with progress and HTTP Range resume (standard flavor), or import the files
+  with the system file picker (offline flavor, which has no INTERNET permission). Files are matched by SHA-256.
+- `ondevice/OnDeviceStt`: loads the recognizer once (preloaded while the user speaks), splits audio longer
+  than 28 s at the quietest moment (Whisper hears 30 s at a time).
+- `ondevice/RuleCleanup`: fillers, "no wait" corrections, spoken punctuation, stutters, capitals.
+- `ondevice/Transliterate`: Devanagari → Hinglish Roman with Hindi schwa deletion.
+- Private fields: only on-device + rules, only if "Voice in password and private fields" is on (off by default).
+- Small builds for testing: `./gradlew assembleStandardDebug -Pvoiceboard.abi=arm64-v8a`.
+
+## Icons
+
+Voice UI icons are Lucide (ISC). Sources in `tools/voiceboard/lucide/`; regenerate the vector drawables with
+`python tools/voiceboard/lucide_to_vector.py` (it also normalises compact SVG arc flags for Android).
 
 ## Icon
 

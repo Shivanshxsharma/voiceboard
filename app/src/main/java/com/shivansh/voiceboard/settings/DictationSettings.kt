@@ -192,7 +192,7 @@ internal fun AdvancedSection(onOpenTimings: () -> Unit) {
     fun update(f: (DictationPrefs) -> DictationPrefs) { scope.launch { settings.updateDictation(f) } }
 
     PreferenceCategory(stringResource(R.string.vb_advanced))
-    Preference(
+    if (helium314.keyboard.latin.BuildConfig.NETWORK_ENABLED) Preference( // the offline build has no AI cleanup
         name = stringResource(R.string.vb_custom_prompt),
         description = stringResource(if (prefs.customPrompt.isNullOrBlank()) R.string.vb_custom_prompt_default else R.string.vb_custom_prompt_custom),
         onClick = { editing = true }
@@ -224,7 +224,11 @@ fun TimingsScreen(onClickBack: () -> Unit) {
     val timings by settings.timings.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     val format = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-    fun name(id: String) = ProviderPresets.get(ctx, id)?.name ?: id
+    fun name(id: String) = when (id) {
+        com.shivansh.voiceboard.ai.VoiceRouting.ON_DEVICE -> ctx.getString(R.string.vb_on_device_short)
+        com.shivansh.voiceboard.ai.VoiceRouting.RULES -> ctx.getString(R.string.vb_rules_cleanup)
+        else -> ProviderPresets.get(ctx, id)?.name ?: id
+    }
 
     SearchSettingsScreen(onClickBack = onClickBack, title = stringResource(R.string.vb_timings), settings = emptyList()) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->

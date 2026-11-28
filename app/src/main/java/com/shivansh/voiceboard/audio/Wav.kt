@@ -5,6 +5,8 @@ package com.shivansh.voiceboard.audio
 object Wav {
     const val MIME = "audio/wav"
     const val HEADER_SIZE = 44
+    /** The rate VoiceBoard records at (what Whisper expects). */
+    const val SAMPLE_RATE = 16_000
 
     /** Wraps [pcm] samples [range] into a complete WAV file. */
     fun encode(pcm: ShortArray, sampleRate: Int, range: IntRange = pcm.indices, channels: Int = 1): ByteArray {

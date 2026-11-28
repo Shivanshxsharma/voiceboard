@@ -45,6 +45,10 @@ data class DictationPrefs(
     val stripMic: Boolean = true,
     /** With text selected, the mic takes a spoken instruction ("make this more polite") instead. */
     val editCommands: Boolean = false,
+    /** Which downloaded on-device model to use (null = the first installed one). */
+    val onDeviceModel: String? = null,
+    /** Allow on-device (never cloud) voice typing in password and incognito fields. */
+    val onDevicePrivateFields: Boolean = false,
 ) {
     companion object {
         const val AUTO = "auto"

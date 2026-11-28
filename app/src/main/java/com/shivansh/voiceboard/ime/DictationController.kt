@@ -14,12 +14,14 @@ import com.shivansh.voiceboard.ai.DictationStage
 import com.shivansh.voiceboard.ai.DictationTiming
 import com.shivansh.voiceboard.ai.NoProviderException
 import com.shivansh.voiceboard.ai.ProviderPresets
+import com.shivansh.voiceboard.ai.SttHints
 import com.shivansh.voiceboard.ai.VoiceBoardSettings
 import com.shivansh.voiceboard.ai.VoiceEngine
 import com.shivansh.voiceboard.audio.MicUnavailableException
 import com.shivansh.voiceboard.audio.Recording
 import com.shivansh.voiceboard.audio.VoiceRecorder
 import com.shivansh.voiceboard.audio.Wav
+import com.shivansh.voiceboard.ondevice.OnDeviceStt
 import com.shivansh.voiceboard.settings.errorText
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
@@ -61,6 +63,10 @@ class DictationController(private val ime: LatinIME) {
     /** Latest settings, kept up to date by [VoiceBoardIme]. */
     @Volatile var prefs = DictationPrefs()
     @Volatile var primaryProviderName: String? = null
+    /** Speech-to-text normally runs on the phone (offline build, or the user chose on-device). */
+    @Volatile var onDeviceDefault = false
+    /** On-device voice is allowed in password / incognito fields and a model is installed. */
+    @Volatile var privateVoiceReady = false
 
     private var recorder: VoiceRecorder? = null
     private var work: Job? = null
@@ -69,7 +75,15 @@ class DictationController(private val ime: LatinIME) {
     private var lastLevelPost = 0L
 
     /** The field a dictation started in; text is only inserted back into the same field. */
-    private data class Session(val packageName: String?, val fieldId: Int, val inputType: Int, val selected: String?, val stopAt: Long = 0)
+    private data class Session(
+        val packageName: String?,
+        val fieldId: Int,
+        val inputType: Int,
+        val selected: String?,
+        /** Password / incognito field: on-device only, nothing leaves the phone. */
+        val privateField: Boolean,
+        val stopAt: Long = 0,
+    )
 
     private data class UndoInfo(val inserted: String, val raw: String?, val replacedSelection: String?)
 
@@ -87,7 +101,8 @@ class DictationController(private val ime: LatinIME) {
     fun start() {
         if (isBusy) return
         val editorInfo = ime.currentInputEditorInfo
-        if (!FieldRules.allowsCloudVoice(editorInfo)) {
+        val privateField = !FieldRules.allowsCloudVoice(editorInfo)
+        if (privateField && !privateVoiceReady) {
             show(DictationUi.Message(ime.getString(R.string.vb_voice_blocked_field)))
             return
         }
@@ -106,13 +121,19 @@ class DictationController(private val ime: LatinIME) {
         val connection = ime.inputLogic.mConnection
         // finish the word being typed, so HeliBoard's composing state and the field agree
         ime.inputLogic.finishInput()
-        val selected = if (prefs.editCommands && connection.hasSelection())
+        val selected = if (prefs.editCommands && !privateField && !onDeviceDefault && connection.hasSelection())
             connection.getSelectedText(0)?.toString()?.takeIf { it.isNotBlank() } else null
-        session = Session(editorInfo?.packageName, editorInfo?.fieldId ?: 0, editorInfo?.inputType ?: 0, selected)
+        session = Session(editorInfo?.packageName, editorInfo?.fieldId ?: 0, editorInfo?.inputType ?: 0, selected, privateField)
         undo = null
         recorder = rec
-        state = DictationUi.Recording(0, 0f, primaryProviderName, selected != null)
+        val onDevice = privateField || onDeviceDefault
+        state = DictationUi.Recording(0, 0f, if (onDevice) ime.getString(R.string.vb_on_device_short) else primaryProviderName, selected != null)
         rec.start()
+        // load the on-device model while the user speaks, so it's ready when they stop
+        if (onDevice) engine.onDeviceModel(prefs)?.let { model ->
+            val stt = OnDeviceStt.get(ime).also { it.use(model) }
+            scope.launch { runCatching { stt.preload(model, SttHints.onDeviceLanguage(prefs)) } }
+        }
     }
 
     /** ✓: stop recording and process it. */
@@ -185,6 +206,7 @@ class DictationController(private val ime: LatinIME) {
 
     fun destroy() {
         cancel()
+        OnDeviceStt.get(ime).release()
         scope.cancel()
         main.removeCallbacksAndMessages(null)
     }
@@ -231,7 +253,7 @@ class DictationController(private val ime: LatinIME) {
             val onStage = { stage: DictationStage -> main.post { if (state is DictationUi.Working) state = DictationUi.Working(stage) }; Unit }
             val result = try {
                 if (s.selected != null) engine.edit(recording.wav, Wav.MIME, s.selected, p, onStage)
-                else engine.dictate(recording.wav, Wav.MIME, p, appName, onStage)
+                else engine.dictate(recording.wav, Wav.MIME, p, appName, s.privateField, onStage)
             } catch (e: CancellationException) {
                 throw e
             } finally {
@@ -296,7 +318,11 @@ class DictationController(private val ime: LatinIME) {
         show(DictationUi.Message(text))
     }
 
-    private fun providerName(id: String?) = id?.let { ProviderPresets.get(ime, it)?.name } ?: id.orEmpty()
+    private fun providerName(id: String?) = when (id) {
+        com.shivansh.voiceboard.ai.VoiceRouting.ON_DEVICE -> ime.getString(R.string.vb_on_device_short)
+        com.shivansh.voiceboard.ai.VoiceRouting.RULES -> ime.getString(R.string.vb_rules_cleanup)
+        else -> id?.let { ProviderPresets.get(ime, it)?.name } ?: id.orEmpty()
+    }
 
     private fun appLabel(packageName: String?): String? {
         packageName ?: return null

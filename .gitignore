@@ -15,3 +15,7 @@ tools/*.txt
 *.patch
 *.diff
 *.sh
+
+# VoiceBoard: native libraries fetched by Gradle (checksummed), not committed
+app/libs/*.aar
+app/libs/*.part

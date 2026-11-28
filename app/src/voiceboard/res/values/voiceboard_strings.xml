@@ -149,4 +149,40 @@
     <string name="vb_timings_empty">No dictations yet</string>
     <string name="vb_timings_clear">Clear</string>
     <string name="vb_timing_row">%1$s · %2$.1f s of audio, %3$d KB\nDone in %4$d ms (speech %5$d ms, cleanup %6$d ms)</string>
+
+    <!-- On-device voice -->
+    <string name="vb_on_device_short">On-device</string>
+    <string name="vb_on_device_title">On-device voice (private)</string>
+    <string name="vb_on_device_summary">Speech recognition on this phone. Works in airplane mode; nothing leaves the phone.</string>
+    <string name="vb_on_device_intro">Download a speech model once and VoiceBoard can transcribe without the internet. Bigger models are more accurate but slower and need more memory. Cleanup on the phone uses simple rules (fillers, self-corrections, punctuation) instead of an AI model.</string>
+    <string name="vb_on_device_use_all">Use on-device for all voice typing</string>
+    <string name="vb_on_device_use_all_summary">Instead of a cloud provider. Audio never leaves your phone.</string>
+    <string name="vb_on_device_choice">On-device (private) · %s</string>
+    <string name="vb_rules_cleanup">Basic rules (on-device)</string>
+    <string name="vb_voice_needs_model">Download an on-device speech model in VoiceBoard settings › Voice typing first</string>
+    <string name="vb_private_fields">Voice in password and private fields</string>
+    <string name="vb_private_fields_summary">On-device only, never the cloud. Off by default.</string>
+    <string name="vb_speech_models">Speech models</string>
+    <string name="vb_model_tiny">Fastest. Good for English.</string>
+    <string name="vb_model_base">Balanced speed and accuracy.</string>
+    <string name="vb_model_small">Most accurate, best for Hindi and Hinglish. Slower; needs a recent phone.</string>
+    <string name="vb_model_status_installed">Installed</string>
+    <string name="vb_model_status_in_use">Installed · in use</string>
+    <string name="vb_model_status_missing">Not downloaded</string>
+    <string name="vb_model_progress">%d%%</string>
+    <string name="vb_model_download">Download</string>
+    <string name="vb_model_stop">Stop</string>
+    <string name="vb_model_delete">Delete</string>
+    <string name="vb_model_use">Use this one</string>
+    <string name="vb_model_import">Import files</string>
+    <string name="vb_model_page">Open download page</string>
+    <string name="vb_model_import_help">This build has no internet access. Download these 3 files in your browser, then tap Import files and select them:\n%s</string>
+    <string name="vb_model_err_space">Not enough free space</string>
+    <string name="vb_model_err_network">Download interrupted. Tap Download to resume.</string>
+    <string name="vb_model_err_checksum">The download was damaged. Try again.</string>
+    <string name="vb_model_err_missing">Some files are missing or don\'t match. Select all 3 files.</string>
+    <string name="vb_model_err_import">Couldn\'t read those files</string>
+    <string name="vb_model_source">Models: OpenAI Whisper (MIT licence), converted for sherpa-onnx (Apache-2.0) and downloaded from Hugging Face. Each file is checked against its SHA-256.</string>
+    <string name="vb_on_device_hinglish_note">On-device Whisper writes Hindi in Devanagari. With Roman script chosen, VoiceBoard converts it to Hinglish spelling, which is readable but not perfect.</string>
+    <string name="vb_offline_intro">This is the offline build: no internet permission at all. Voice typing runs entirely on your phone.</string>
 </resources>

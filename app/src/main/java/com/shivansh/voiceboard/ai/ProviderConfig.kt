@@ -36,6 +36,8 @@ data class VoiceRouting(
     companion object {
         const val ON_DEVICE = "on_device"
         const val NO_CLEANUP = "none"
+        /** Rule-based cleanup on the phone (fillers, self-corrections, punctuation); no LLM. */
+        const val RULES = "rules"
     }
 }
 

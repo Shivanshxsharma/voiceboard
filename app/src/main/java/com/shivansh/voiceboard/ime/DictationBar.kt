@@ -44,8 +44,8 @@ class DictationBar(context: Context, private val controller: DictationController
         ellipsize = TextUtils.TruncateAt.END
         gravity = Gravity.CENTER_VERTICAL
     }
-    private val undoChip = chip(R.string.vb_undo) { controller.undo() }
-    private val rawChip = chip(R.string.vb_raw) { controller.useRaw() }
+    private val undoChip = chip(R.drawable.vb_ic_undo, R.string.vb_undo) { controller.undo() }
+    private val rawChip = chip(R.drawable.vb_ic_raw, R.string.vb_raw) { controller.useRaw() }
 
     init {
         orientation = HORIZONTAL
@@ -111,21 +111,21 @@ class DictationBar(context: Context, private val controller: DictationController
         setOnClickListener { onClick() }
     }
 
-    private fun chip(text: Int, onClick: () -> Unit) = TextView(context).apply {
-        setText(text)
-        setTextColor(textColor)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-        gravity = Gravity.CENTER
-        setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
+    /** Outlined pill with a Lucide icon; the label is the screen-reader text and long-press tooltip. */
+    private fun chip(icon: Int, label: Int, onClick: () -> Unit) = ImageButton(context).apply {
+        setImageDrawable(ContextCompat.getDrawable(context, icon)?.mutate()?.apply { setTint(iconColor) })
+        scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+        setPadding((14 * dp).toInt(), (6 * dp).toInt(), (14 * dp).toInt(), (6 * dp).toInt())
         background = GradientDrawable().apply {
             cornerRadius = 18 * dp
             setStroke(max(1, dp.toInt()), iconColor)
         }
-        isClickable = true
+        contentDescription = context.getString(label)
+        if (android.os.Build.VERSION.SDK_INT >= 26) tooltipText = contentDescription
         setOnClickListener { onClick() }
     }
 
-    private fun chipParams() = LayoutParams(LayoutParams.WRAP_CONTENT, (34 * dp).toInt()).apply { marginStart = (6 * dp).toInt() }
+    private fun chipParams() = LayoutParams((56 * dp).toInt(), (34 * dp).toInt()).apply { marginStart = (8 * dp).toInt() }
 }
 
 /** Scrolling bar graph of recent input levels. */

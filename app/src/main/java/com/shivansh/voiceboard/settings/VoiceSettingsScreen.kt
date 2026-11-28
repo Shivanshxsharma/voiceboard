@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.shivansh.voiceboard.ai.DictationPrefs
+import com.shivansh.voiceboard.ondevice.ModelStore
+import com.shivansh.voiceboard.ondevice.OnDeviceModels
 import com.shivansh.voiceboard.ai.ProviderConfig
 import com.shivansh.voiceboard.ai.ProviderPreset
 import com.shivansh.voiceboard.ai.ProviderPresets
@@ -57,6 +59,7 @@ object VoiceBoardDestinations {
     const val VOICE = "voiceboard_voice"
     const val PROVIDER = "voiceboard_provider/"
     const val TIMINGS = "voiceboard_timings"
+    const val ON_DEVICE = "voiceboard_on_device"
 }
 
 /** Registers VoiceBoard's settings screens. Called from HeliBoard's SettingsNavHost. */
@@ -66,10 +69,14 @@ fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (S
             onClickBack = onClickBack,
             onOpenProvider = { navigate(VoiceBoardDestinations.PROVIDER + it) },
             onOpenTimings = { navigate(VoiceBoardDestinations.TIMINGS) },
+            onOpenOnDevice = { navigate(VoiceBoardDestinations.ON_DEVICE) },
         )
     }
     composable(VoiceBoardDestinations.TIMINGS) {
         TimingsScreen(onClickBack = onClickBack)
+    }
+    composable(VoiceBoardDestinations.ON_DEVICE) {
+        OnDeviceScreen(onClickBack = onClickBack)
     }
     composable(VoiceBoardDestinations.PROVIDER + "{id}") {
         ProviderScreen(providerId = it.arguments?.getString("id").orEmpty(), onClickBack = onClickBack)
@@ -79,10 +86,9 @@ fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (S
 /** The "Voice typing" row at the top of the main settings screen. */
 @Composable
 fun VoiceTypingSettingsEntry() {
-    if (!BuildConfig.NETWORK_ENABLED) return // the offline flavor gets on-device voice in a later phase
     Preference(
         name = stringResource(R.string.vb_voice_title),
-        description = stringResource(R.string.vb_voice_entry_summary),
+        description = stringResource(if (BuildConfig.NETWORK_ENABLED) R.string.vb_voice_entry_summary else R.string.vb_on_device_summary),
         onClick = { SettingsDestination.navigateTo(VoiceBoardDestinations.VOICE) },
         icon = R.drawable.vb_ic_mic
     ) { NextScreenIcon() }
@@ -99,7 +105,7 @@ internal fun displayOrder(primary: String?, saved: List<String>, eligible: List<
     (listOfNotNull(primary) + saved + eligible).filter { it in eligible }.distinct()
 
 @Composable
-fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Unit, onOpenTimings: () -> Unit) {
+fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Unit, onOpenTimings: () -> Unit, onOpenOnDevice: () -> Unit) {
     val ctx = LocalContext.current
     val presets = remember { ProviderPresets.all(ctx) }
     val settings = remember { VoiceBoardSettings.get(ctx) }
@@ -107,14 +113,26 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
     val configs by settings.providerConfigs.collectAsState(initial = emptyMap())
     val routing by settings.routing.collectAsState(initial = VoiceRouting())
     val masked by secrets.masked.collectAsState(initial = emptyMap())
+    val modelStates by remember { ModelStore.get(ctx) }.states.collectAsState()
+    val dictation by settings.dictation.collectAsState(initial = DictationPrefs())
     val scope = rememberCoroutineScope()
     var dialog by remember { mutableStateOf<String?>(null) } // "stt", "llm", "stt_order", "llm_order"
 
     val sttChoices = presets.filter { it.supportsStt && eligible(it, configs[it.id], it.id in masked, true) }
     val llmChoices = presets.filter { it.supportsLlm && eligible(it, configs[it.id], it.id in masked, false) }
-    fun name(id: String) = presets.firstOrNull { it.id == id }?.name ?: id
+    val installedModels = OnDeviceModels.all.filter { modelStates[it.id]?.installed == true }
+    val modelInUse = OnDeviceModels.get(dictation.onDeviceModel)?.takeIf { it in installedModels } ?: installedModels.firstOrNull()
+    val sttItems = sttChoices.map { it.id } + (if (modelInUse != null) listOf(VoiceRouting.ON_DEVICE) else emptyList())
+    val onDeviceLabel = modelInUse?.let { ctx.getString(R.string.vb_on_device_choice, modelName(it)) }
+    fun name(id: String) = when (id) {
+        VoiceRouting.ON_DEVICE -> ctx.getString(R.string.vb_on_device_short)
+        VoiceRouting.RULES -> ctx.getString(R.string.vb_rules_cleanup)
+        else -> presets.firstOrNull { it.id == id }?.name ?: id
+    }
 
     fun label(id: String?, forStt: Boolean): String? {
+        if (id == VoiceRouting.ON_DEVICE) return onDeviceLabel
+        if (id == VoiceRouting.RULES) return ctx.getString(R.string.vb_rules_cleanup)
         val preset = presets.firstOrNull { it.id == id } ?: return null
         val config = configs[preset.id] ?: ProviderConfig()
         val model = if (forStt) config.sttModel(preset) else config.llmModel(preset)
@@ -125,26 +143,33 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->
             Column(Modifier.verticalScroll(rememberScrollState()).padding(innerPadding)) {
                 Text(
-                    stringResource(R.string.vb_voice_intro),
+                    stringResource(if (BuildConfig.NETWORK_ENABLED) R.string.vb_voice_intro else R.string.vb_offline_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                 )
+                if (!BuildConfig.NETWORK_ENABLED) {
+                    // offline build: on-device speech + rule cleanup only
+                    OnDeviceEntry(onDeviceLabel, onOpenOnDevice)
+                    DictationSection()
+                    AdvancedSection(onOpenTimings)
+                    return@Column
+                }
                 PreferenceCategory(stringResource(R.string.vb_voice_routing))
                 Preference(
                     name = stringResource(R.string.vb_stt_provider),
                     description = label(routing.sttProvider, true)
-                        ?: stringResource(if (sttChoices.isEmpty()) R.string.vb_no_eligible_stt else R.string.vb_not_set),
-                    onClick = { if (sttChoices.isNotEmpty()) dialog = "stt" },
+                        ?: stringResource(if (sttItems.isEmpty()) R.string.vb_no_eligible_stt else R.string.vb_not_set),
+                    onClick = { if (sttItems.isNotEmpty()) dialog = "stt" },
                 )
                 Preference(
                     name = stringResource(R.string.vb_cleanup_provider),
                     description = when (routing.cleanupProvider) {
                         VoiceRouting.NO_CLEANUP -> stringResource(R.string.vb_cleanup_none)
                         else -> label(routing.cleanupProvider, false)
-                            ?: stringResource(if (llmChoices.isEmpty()) R.string.vb_no_eligible_llm else R.string.vb_not_set)
+                            ?: stringResource(R.string.vb_not_set)
                     },
-                    onClick = { if (llmChoices.isNotEmpty()) dialog = "llm" },
+                    onClick = { dialog = "llm" },
                 )
                 val sttPreset = presets.firstOrNull { it.id == routing.sttProvider }
                 if (sttPreset?.stt?.singlePass == true && routing.cleanupProvider != VoiceRouting.NO_CLEANUP) {
@@ -167,6 +192,8 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                         description = displayOrder(routing.cleanupProvider, routing.cleanupOrder, llmChoices.map { it.id }).joinToString(" → ") { name(it) },
                         onClick = { dialog = "llm_order" },
                     )
+
+                OnDeviceEntry(onDeviceLabel, onOpenOnDevice)
 
                 DictationSection()
 
@@ -205,7 +232,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
     when (dialog) {
         "stt" -> ListPickerDialog(
             onDismissRequest = { dialog = null },
-            items = sttChoices.map { it.id },
+            items = sttItems,
             selectedItem = routing.sttProvider,
             onItemSelected = { id -> scope.launch { settings.updateRouting { it.copy(sttProvider = id) } } },
             title = { Text(stringResource(R.string.vb_stt_provider)) },
@@ -213,7 +240,7 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
         )
         "llm" -> ListPickerDialog(
             onDismissRequest = { dialog = null },
-            items = listOf(VoiceRouting.NO_CLEANUP) + llmChoices.map { it.id },
+            items = listOf(VoiceRouting.NO_CLEANUP, VoiceRouting.RULES) + llmChoices.map { it.id },
             selectedItem = routing.cleanupProvider,
             onItemSelected = { id -> scope.launch { settings.updateRouting { it.copy(cleanupProvider = id) } } },
             title = { Text(stringResource(R.string.vb_cleanup_provider)) },
@@ -238,6 +265,16 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
             title = { Text(stringResource(R.string.vb_order_summary)) },
         )
     }
+}
+
+/** Row that opens the on-device voice screen; shows the model in use. */
+@Composable
+private fun OnDeviceEntry(modelLabel: String?, onClick: () -> Unit) {
+    Preference(
+        name = stringResource(R.string.vb_on_device_title),
+        description = modelLabel ?: stringResource(R.string.vb_on_device_summary),
+        onClick = onClick,
+    ) { NextScreenIcon() }
 }
 
 @Composable
@@ -283,7 +320,7 @@ private fun TryCleanup(providerName: (String) -> String) {
             scope.launch {
                 busy = true
                 val start = System.nanoTime()
-                val result = engine.cleanup(engine.plan(), input, prefs, appName = null)
+                val result = engine.cleanup(engine.plan(prefs), input, prefs, appName = null)
                 val seconds = (System.nanoTime() - start) / 1e9
                 output = when {
                     result == null -> false to ctx.getString(R.string.vb_try_cleanup_skipped)
@@ -302,12 +339,5 @@ private fun TryCleanup(providerName: (String) -> String) {
         }) { Text(stringResource(R.string.vb_try_cleanup_run)) }
         if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
     }
-    output?.let { (ok, text) ->
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(16.dp)
-        )
-    }
+    output?.let { (ok, text) -> ResultLine(ok, text, Modifier.padding(16.dp)) }
 }

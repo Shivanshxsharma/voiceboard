@@ -121,7 +121,7 @@ class VoiceRecorder(
     }
 
     companion object {
-        const val SAMPLE_RATE = 16_000
+        const val SAMPLE_RATE = Wav.SAMPLE_RATE
         const val FRAME_SAMPLES = SAMPLE_RATE / 1000 * EnergyVad.FRAME_MS
     }
 }

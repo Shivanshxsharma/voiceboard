@@ -1,10 +1,17 @@
 import com.android.build.api.variant.ApplicationVariant
+import java.net.URI
+import java.security.MessageDigest
 
 plugins {
     id("com.android.application")
     kotlin("plugin.serialization") version "2.4.0"
     kotlin("plugin.compose") version "2.4.0"
 }
+
+// VoiceBoard: on-device speech-to-text library, fetched and checksummed by the fetchSherpaOnnx task below
+val sherpaOnnxVersion = "2.0.3"
+val sherpaOnnxSha256 = "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4"
+val sherpaOnnxAar: File get() = file("libs/sherpa-onnx-static-link-onnxruntime-$sherpaOnnxVersion.aar")
 
 android {
     compileSdk = 37
@@ -21,9 +28,11 @@ android {
         buildConfigField("String", "HELIBOARD_VERSION_NAME", "\"4.2\"")
         ndk {
             abiFilters.clear()
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            // VoiceBoard: `-Pvoiceboard.abi=arm64-v8a` builds for one ABI only (on-device speech adds ~10-28 MB per ABI)
+            val onlyAbis = (project.findProperty("voiceboard.abi") as String?)?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+            abiFilters.addAll(onlyAbis ?: listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
         }
-        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "voiceboard-rules.pro")
     }
 
     buildTypes {
@@ -67,6 +76,7 @@ android {
                 //noinspection ProguardAndroidTxtUsage we intentionally use the "normal" file here
                 variant.proguardFiles.add(project.layout.buildDirectory.file(project.buildFile.parent + "/dontoptimize.pro"))
                 variant.proguardFiles.add(project.layout.buildDirectory.file(project.buildFile.parent + "/proguard-rules.pro"))
+                variant.proguardFiles.add(project.layout.buildDirectory.file(project.buildFile.parent + "/voiceboard-rules.pro")) // VoiceBoard
             }
             // VoiceBoard: content provider authorities follow the application ID, so the standard,
             // offline and debug builds (and stock HeliBoard) can all be installed side by side
@@ -187,4 +197,38 @@ dependencies {
     "standardImplementation"("com.squareup.okhttp3:okhttp:5.5.1")
     "testStandardImplementation"("com.squareup.okhttp3:mockwebserver3:5.5.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    // VoiceBoard: on-device speech-to-text (sherpa-onnx, Apache-2.0; ONNX Runtime statically linked, MIT).
+    // Not on Maven: fetched from the official GitHub release and checked against its SHA-256 (see below).
+    implementation(files(sherpaOnnxAar))
 }
+
+// ---- VoiceBoard: fetch the sherpa-onnx Android library (kept out of git: 40 MB) ----
+
+val fetchSherpaOnnx = tasks.register("fetchSherpaOnnx") {
+    val target = sherpaOnnxAar
+    val expected = sherpaOnnxSha256
+    val url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v$sherpaOnnxVersion/${target.name}"
+    outputs.file(target)
+    doLast {
+        fun sha256(f: File): String {
+            val md = MessageDigest.getInstance("SHA-256")
+            f.inputStream().use { input ->
+                val buffer = ByteArray(1 shl 16)
+                while (true) { val n = input.read(buffer); if (n < 0) break; md.update(buffer, 0, n) }
+            }
+            return md.digest().joinToString("") { b -> "%02x".format(b) }
+        }
+        if (target.exists() && sha256(target) == expected) return@doLast
+        target.parentFile.mkdirs()
+        val tmp = File(target.parentFile, target.name + ".part")
+        logger.lifecycle("Downloading $url")
+        URI(url).toURL().openStream().use { input -> tmp.outputStream().use { output -> input.copyTo(output) } }
+        val actual = sha256(tmp)
+        if (actual != expected) {
+            tmp.delete()
+            throw GradleException("sherpa-onnx checksum mismatch: expected $expected, got $actual")
+        }
+        if (!tmp.renameTo(target)) throw GradleException("could not move ${tmp.name} into place")
+    }
+}
+tasks.named("preBuild") { dependsOn(fetchSherpaOnnx) }

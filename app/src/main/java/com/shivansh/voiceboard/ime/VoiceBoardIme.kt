@@ -2,6 +2,7 @@
 package com.shivansh.voiceboard.ime
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.view.MotionEvent
 import android.view.View
@@ -18,6 +19,8 @@ import com.shivansh.voiceboard.ai.ProviderConfig
 import com.shivansh.voiceboard.ai.ProviderPresets
 import com.shivansh.voiceboard.ai.VoiceBoardSettings
 import com.shivansh.voiceboard.ai.VoiceRouting
+import com.shivansh.voiceboard.ondevice.ModelStore
+import com.shivansh.voiceboard.ondevice.OnDeviceModels
 import com.shivansh.voiceboard.security.SecretStore
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.LatinIME
@@ -34,6 +37,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import java.lang.ref.WeakReference
 
 /**
  * The bridge between HeliBoard's keyboard service and VoiceBoard's dictation. HeliBoard's code only
@@ -43,30 +47,35 @@ object VoiceBoardIme {
     private const val STRIP_MIC_TAG = "voiceboard_strip_mic"
     private const val BAR_TAG = "voiceboard_dictation_bar"
 
-    private var controller: DictationController? = null
-    private var scope: CoroutineScope? = null
-    private var watchJob: Job? = null
-    private var strip: SuggestionStripView? = null
-    private var bar: DictationBar? = null
-    private var stripMic: ImageButton? = null
-
-    /** A speech-to-text provider is set up and usable (kept up to date from settings). */
-    @Volatile private var configured = false
-    @Volatile private var prefs = DictationPrefs()
-    private var imeRef: java.lang.ref.WeakReference<LatinIME>? = null
-
     /**
-     * Not secret: whether dictation was set up last time we looked. Read synchronously when a field opens,
+     * Not secret: whether dictation was usable last time we looked. Read synchronously when a field opens,
      * before the (async) settings have loaded, so the mic key shows right away after a restart.
      */
     private const val HINTS = "voiceboard_hints"
     private const val HINT_CONFIGURED = "dictation_configured"
+    private const val HINT_PRIVATE = "private_voice_ready"
+
+    private var controller: DictationController? = null
+    private var scope: CoroutineScope? = null
+    private var watchJob: Job? = null
+    private var imeRef: WeakReference<LatinIME>? = null
+    private var strip: SuggestionStripView? = null
+    private var bar: DictationBar? = null
+    private var stripMic: ImageButton? = null
+
+    /** Dictation works in normal fields (cloud provider set up, or on-device model chosen). */
+    @Volatile private var configured = false
+    /** On-device voice is allowed and ready for password / incognito fields. */
+    @Volatile private var privateReady = false
+    @Volatile private var prefs = DictationPrefs()
 
     @JvmStatic fun onCreate(ime: LatinIME) {
-        if (!BuildConfig.NETWORK_ENABLED) return // the offline flavor gets on-device voice in a later phase
-        imeRef = java.lang.ref.WeakReference(ime)
-        configured = runCatching { ime.getSharedPreferences(HINTS, android.content.Context.MODE_PRIVATE).getBoolean(HINT_CONFIGURED, false) }
-            .getOrDefault(false)
+        imeRef = WeakReference(ime)
+        runCatching {
+            val hints = ime.getSharedPreferences(HINTS, Context.MODE_PRIVATE)
+            configured = hints.getBoolean(HINT_CONFIGURED, false)
+            privateReady = hints.getBoolean(HINT_PRIVATE, false)
+        }
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         controller = DictationController(ime).also { c -> c.listener = { ui -> render(ui) } }
         startWatching(ime)
@@ -87,32 +96,59 @@ object VoiceBoardIme {
         if (watchJob?.isActive == true || SecretStore.get(ime).isLocked()) return
         val settings = VoiceBoardSettings.get(ime)
         val presets = ProviderPresets.all(ime)
+        val models = ModelStore.get(ime)
         watchJob = scope?.launch {
-            combine(settings.providerConfigs, settings.routing, settings.dictation, SecretStore.get(ime).masked) { configs, routing, dictation, keys ->
-                val usable = presets.filter { p ->
+            combine(settings.providerConfigs, settings.routing, settings.dictation, SecretStore.get(ime).masked, models.states) {
+                    configs, routing, dictation, keys, modelStates ->
+                val modelReady = OnDeviceModels.all.any { modelStates[it.id]?.installed == true }
+                val onDevicePath = !BuildConfig.NETWORK_ENABLED || routing.sttProvider == VoiceRouting.ON_DEVICE
+                val cloud = if (!BuildConfig.NETWORK_ENABLED) emptyList() else presets.filter { p ->
                     val c = configs[p.id] ?: ProviderConfig()
                     p.supportsStt && c.enabled && c.sttModel(p) != null && p.id in keys
                 }
-                val primary = usable.firstOrNull { it.id == routing.sttProvider } ?: usable.firstOrNull().takeIf { routing.fallback }
-                Triple(primary != null && routing.sttProvider != VoiceRouting.ON_DEVICE, primary?.name, dictation)
-            }.catch { emit(Triple(false, null, DictationPrefs())) }.collect { (isConfigured, primaryName, dictation) ->
-                if (configured != isConfigured)
-                    runCatching { ime.getSharedPreferences(HINTS, android.content.Context.MODE_PRIVATE).edit().putBoolean(HINT_CONFIGURED, isConfigured).apply() }
-                configured = isConfigured
-                prefs = dictation
-                controller?.prefs = dictation
-                controller?.primaryProviderName = primaryName
+                val cloudPrimary = cloud.firstOrNull { it.id == routing.sttProvider } ?: cloud.firstOrNull().takeIf { routing.fallback }
+                Snapshot(
+                    configured = if (onDevicePath) modelReady else cloudPrimary != null,
+                    privateReady = modelReady && dictation.onDevicePrivateFields,
+                    onDevice = onDevicePath,
+                    providerName = if (onDevicePath) ime.getString(R.string.vb_on_device_short) else cloudPrimary?.name,
+                    prefs = dictation,
+                )
+            }.catch { emit(Snapshot(false, false, false, null, DictationPrefs())) }.collect { s ->
+                if (configured != s.configured || privateReady != s.privateReady) runCatching {
+                    ime.getSharedPreferences(HINTS, Context.MODE_PRIVATE).edit()
+                        .putBoolean(HINT_CONFIGURED, s.configured).putBoolean(HINT_PRIVATE, s.privateReady).apply()
+                }
+                configured = s.configured
+                privateReady = s.privateReady
+                prefs = s.prefs
+                controller?.let { c ->
+                    c.prefs = s.prefs
+                    c.primaryProviderName = s.providerName
+                    c.onDeviceDefault = s.onDevice
+                    c.privateVoiceReady = s.privateReady
+                }
                 updateStripMic(ime.currentInputEditorInfo)
             }
         }
     }
 
+    private data class Snapshot(
+        val configured: Boolean,
+        val privateReady: Boolean,
+        val onDevice: Boolean,
+        val providerName: String?,
+        val prefs: DictationPrefs,
+    )
+
     /**
      * For HeliBoard's InputAttributes: whether the voice key may show for this field.
-     * VoiceBoard dictation counts as a voice input method, but never in password or incognito fields.
+     * Password and incognito fields only get on-device voice, and only if the user allowed it.
      */
-    @JvmStatic fun canDictate(editorInfo: EditorInfo?): Boolean =
-        controller != null && configured && FieldRules.allowsCloudVoice(editorInfo)
+    @JvmStatic fun canDictate(editorInfo: EditorInfo?): Boolean {
+        if (controller == null || editorInfo == null) return false
+        return if (FieldRules.allowsCloudVoice(editorInfo)) configured else privateReady
+    }
 
     /** For HeliBoard's voice key "enabled" state: another voice IME, or VoiceBoard dictation in this field. */
     @JvmStatic fun isVoiceKeyUsable(shortcutImeReady: Boolean): Boolean =
@@ -126,8 +162,8 @@ object VoiceBoardIme {
             c.toggle()
             return true
         }
-        if (!configured) {
-            Toast.makeText(ime, R.string.vb_voice_not_set_up, Toast.LENGTH_LONG).show()
+        if (!configured && !privateReady) {
+            Toast.makeText(ime, if (BuildConfig.NETWORK_ENABLED) R.string.vb_voice_not_set_up else R.string.vb_voice_needs_model, Toast.LENGTH_LONG).show()
             runCatching {
                 ime.startActivity(Intent(ime, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
@@ -177,7 +213,7 @@ object VoiceBoardIme {
             layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), ViewGroup.LayoutParams.MATCH_PARENT)
             setOnClickListener { if (prefs.micMode == MicMode.TAP) onVoiceKey(ime) }
             setOnTouchListener { _, event ->
-                if (prefs.micMode != MicMode.HOLD || !configured) return@setOnTouchListener false
+                if (prefs.micMode != MicMode.HOLD || !canDictate(ime.currentInputEditorInfo)) return@setOnTouchListener false
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> { c.start(); true }
                     MotionEvent.ACTION_UP -> { c.finish(); true }

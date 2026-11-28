@@ -291,14 +291,7 @@ private fun ColumnScope.ProviderForm(
         }) { Text(stringResource(R.string.vb_fetch_models)) }
         if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
     }
-    result?.let { (ok, message) ->
-        Text(
-            (if (ok) "✅ " else "❌ ") + message,
-            color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = pad.padding(top = 8.dp)
-        )
-    }
+    result?.let { (ok, message) -> ResultLine(ok, message, pad.padding(top = 8.dp)) }
 
     // --- Privacy
     PreferenceCategory(stringResource(R.string.vb_privacy))
@@ -343,6 +336,16 @@ internal fun errorText(ctx: Context, e: Throwable): String {
     )
     val extra = listOfNotNull(pe.httpCode?.let { "HTTP $it" }, pe.detail).joinToString(": ")
     return if (extra.isEmpty() || pe.kind == ProviderErrorKind.NETWORK) base else "$base\n$extra"
+}
+
+/** A check or cross (Lucide) and a message, for Test key / Fetch models / Try cleanup results. */
+@Composable
+internal fun ResultLine(ok: Boolean, message: String, modifier: Modifier = Modifier) {
+    val color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(painterResource(if (ok) R.drawable.vb_ic_ok else R.drawable.vb_ic_error), null, tint = color, modifier = Modifier.size(20.dp))
+        Text(message, color = if (ok) MaterialTheme.colorScheme.onSurface else color, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @Composable
