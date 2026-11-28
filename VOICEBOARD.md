@@ -76,6 +76,22 @@ Needs JDK 17+, Android SDK (platform 37) and NDK `28.0.13004108` (HeliBoard's na
 App IDs: `com.shivansh.voiceboard` (standard), `com.shivansh.voiceboard.offline`; debug builds add `.debug`.
 They can all be installed next to each other and next to stock HeliBoard.
 
+### Release builds and signing
+
+Gradle has no release signing config on purpose: no key or password ever goes into the repo.
+
+```powershell
+./gradlew assembleStandardRelease assembleOfflineRelease -Pvoiceboard.abi=arm64-v8a   # phone builds
+./gradlew assembleStandardRelease                                                      # universal (all ABIs)
+```
+
+Copy the unsigned APKs to `dist/release/` as `VoiceBoard-<version>[-universal]-unsigned.apk` and
+`VoiceBoard-Offline-<version>-unsigned.apk`, then run `tools/voiceboard/sign-release.ps1` yourself. On the first run
+it creates the release key (`D:\Android\keys\voiceboard-release.jks`, RSA 4096, alias `voiceboard`) with `keytool`,
+asking for the password in your terminal; after that it only asks for the password and signs with `apksigner`
+(v1 + v2 + v3). **Back up the keystore and its password.** Every future update must be signed with the same key, or
+Android refuses to install it over the old version.
+
 ## Tests
 
 ```powershell
