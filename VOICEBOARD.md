@@ -32,6 +32,9 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `app/src/main/java/helium314/keyboard/settings/screens/AboutScreen.kt` | shows the Credits entry |
 | `app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt` | "Voice typing" row at the top |
 | `app/src/main/java/helium314/keyboard/settings/SettingsNavHost.kt` | registers VoiceBoard's settings screens |
+| `app/src/main/java/helium314/keyboard/latin/LatinIME.java` | calls `VoiceBoardIme` on create/destroy, strip setup, start/finish input view, voice key; public `getInputLogic()` |
+| `app/src/main/java/helium314/keyboard/latin/InputAttributes.java` | voice key also shows when VoiceBoard dictation is usable in the field |
+| `app/src/main/java/helium314/keyboard/keyboard/KeyboardSwitcher.java`, `PopupKeysKeyboardView.java` | voice key enabled for VoiceBoard dictation too |
 | `gradle.properties` | Gradle heap 1 GB → 3 GB (R8 runs out of memory with Tink + OkHttp) |
 | `app/src/main/res/values/gesture_data.xml` | provider authority removed (now generated from the app ID) |
 | `app/src/main/res/values/clip_provider.xml`, `app/src/debug*/res/values/{clip_provider,gesture_data}.xml` | deleted (authorities generated from the app ID) |
@@ -91,6 +94,20 @@ HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
 - `FallbackChain` + `VoiceEngine`: primary, then the user's order, any error moves on; with fallback off,
   only the primary is ever used. Cleanup failing everywhere still returns the raw transcript.
 - STT calls use a 60 s timeout (uploads); everything else 30 s.
+
+## Dictation in the keyboard
+
+- `ime/VoiceBoardIme`: the only entry point HeliBoard calls. Adds a mic button at the left of the suggestion
+  strip and a `DictationBar` overlay (recording / working / Undo + Raw / messages) to `SuggestionStripView`.
+  The voice key (layout or toolbar) starts VoiceBoard dictation; if dictation isn't set up and another voice
+  IME is installed, HeliBoard's old behaviour (switch to it) still applies.
+- `ime/DictationController`: record → `VoiceEngine` → insert via HeliBoard's `RichInputConnection`.
+  Text is only inserted into the field the dictation started in; leaving the keyboard cancels.
+- `audio/`: `VoiceRecorder` (AudioRecord 16 kHz mono, in memory only, wiped after the request),
+  `EnergyVad` (auto-stop on silence, trims silence), `Wav`.
+- `ime/FieldRules`: no cloud voice in password fields or fields with `IME_FLAG_NO_PERSONALIZED_LEARNING`.
+- `ime/MicPermissionActivity`: transparent; asks for RECORD_AUDIO on the keyboard's behalf.
+- Timings (numbers only) are kept on the phone: Voice typing › Recent timings.
 
 ## Icon
 

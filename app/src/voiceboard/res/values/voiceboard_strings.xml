@@ -89,4 +89,64 @@
     <string name="vb_try_cleanup_skipped">Not cleaned: cleanup is off, the style is verbatim, or the text is under 4 words.</string>
     <string name="vb_try_cleanup_fallback">%1$s failed (%2$s), used %3$s instead</string>
     <string name="vb_err_no_provider">No provider is set up for this yet</string>
+
+    <!-- Dictation in the keyboard -->
+    <string name="vb_mic_granted">Microphone allowed. Tap the mic to start dictating.</string>
+    <string name="vb_mic_denied">Voice typing needs the microphone</string>
+    <string name="vb_mic_denied_forever">Allow the microphone for VoiceBoard in its app settings to use voice typing</string>
+    <string name="vb_transcribing">Transcribing…</string>
+    <string name="vb_cleaning">Cleaning up…</string>
+    <string name="vb_editing">Editing…</string>
+    <string name="vb_say_edit">Say what to change</string>
+    <string name="vb_undo">Undo</string>
+    <string name="vb_raw">Raw</string>
+    <string name="vb_cancel">Cancel</string>
+    <string name="vb_done">Done</string>
+    <string name="vb_no_speech">Didn\'t hear anything</string>
+    <string name="vb_mic_busy">Can\'t use the microphone. Another app may be using it.</string>
+    <string name="vb_voice_not_set_up">Add an API key in VoiceBoard settings › Voice typing first</string>
+    <string name="vb_voice_blocked_field">Voice typing is off in password and private fields</string>
+    <string name="vb_used_fallback">%1$s failed (%2$s). Used %3$s instead.</string>
+    <string name="vb_discarded">Dictation cancelled</string>
+
+    <!-- Dictation settings -->
+    <string name="vb_dictation">Dictation</string>
+    <string name="vb_style">Cleanup style</string>
+    <string name="vb_style_clean">Clean</string>
+    <string name="vb_style_verbatim">Verbatim with punctuation</string>
+    <string name="vb_style_formal">Formal</string>
+    <string name="vb_style_casual">Casual chat</string>
+    <string name="vb_style_bullets">Bullet points</string>
+    <string name="vb_language">Language</string>
+    <string name="vb_lang_auto">Auto-detect</string>
+    <string name="vb_lang_hinglish">Hinglish (Hindi + English)</string>
+    <string name="vb_script">Hindi script</string>
+    <string name="vb_script_roman">Roman (Hinglish style)</string>
+    <string name="vb_script_devanagari">Devanagari</string>
+    <string name="vb_vocab">Custom vocabulary</string>
+    <string name="vb_vocab_empty">Names and terms to spell right, like NSUT or your friends\' names</string>
+    <string name="vb_vocab_hint">One per line, or separated by commas</string>
+    <string name="vb_mic_mode">Mic button</string>
+    <string name="vb_mic_tap">Tap to start, tap ✓ to stop</string>
+    <string name="vb_mic_hold">Hold to talk</string>
+    <string name="vb_silence">Stop after silence</string>
+    <string name="vb_silence_off">Never (stop by hand)</string>
+    <string name="vb_seconds">%s seconds</string>
+    <string name="vb_max_len">Maximum length</string>
+    <string name="vb_minutes">%d min</string>
+    <string name="vb_strip_mic">Mic in suggestion strip</string>
+    <string name="vb_strip_mic_summary">A mic button at the left of the suggestion strip</string>
+    <string name="vb_edit_commands">Voice editing (beta)</string>
+    <string name="vb_edit_commands_summary">Select text, tap the mic and say what to do with it, like \"make this more polite\" or \"translate to Hindi\"</string>
+    <string name="vb_advanced">Advanced</string>
+    <string name="vb_custom_prompt">Cleanup instructions</string>
+    <string name="vb_custom_prompt_default">Default instructions</string>
+    <string name="vb_custom_prompt_custom">Your own instructions</string>
+    <string name="vb_custom_prompt_reset">Reset to default</string>
+    <string name="vb_custom_prompt_help">Placeholders: {SCRIPT} {CUSTOM_VOCAB} {STYLE} {APP_NAME}</string>
+    <string name="vb_timings">Recent timings</string>
+    <string name="vb_timings_summary">How fast your last dictations were, measured on this phone. Numbers only, no text.</string>
+    <string name="vb_timings_empty">No dictations yet</string>
+    <string name="vb_timings_clear">Clear</string>
+    <string name="vb_timing_row">%1$s · %2$.1f s of audio, %3$d KB\nDone in %4$d ms (speech %5$d ms, cleanup %6$d ms)</string>
 </resources>

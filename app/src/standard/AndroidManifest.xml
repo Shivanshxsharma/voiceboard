@@ -7,10 +7,22 @@
          and GIF search. Typed text never leaves the device. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Voice typing. Only used while the user is dictating (they start it with the mic key). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- API keys must never end up in a cloud or device-to-device backup -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/vb_data_extraction_rules"
         tools:replace="android:allowBackup"
-        tools:targetApi="31" />
+        tools:targetApi="31">
+        <!-- Invisible: asks for the microphone permission on behalf of the keyboard, then closes -->
+        <activity
+            android:name="com.shivansh.voiceboard.ime.MicPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    </application>
 </manifest>

@@ -112,7 +112,7 @@ public class PopupKeysKeyboardView extends KeyboardView implements PopupKeysPane
         }
         final Key shortcutKey = keyboard.getKey(KeyCode.VOICE_INPUT);
         if (shortcutKey != null) {
-            shortcutKey.setEnabled(RichInputMethodManager.getInstance().isShortcutImeReady());
+            shortcutKey.setEnabled(com.shivansh.voiceboard.ime.VoiceBoardIme.isVoiceKeyUsable(RichInputMethodManager.getInstance().isShortcutImeReady())); // VoiceBoard
             invalidateKey(shortcutKey);
         }
     }

@@ -2,6 +2,7 @@
 package com.shivansh.voiceboard.ai
 
 import android.content.Context
+import com.shivansh.voiceboard.ime.EditPrompt
 import com.shivansh.voiceboard.security.SecretStore
 import kotlinx.coroutines.flow.first
 
@@ -25,7 +26,7 @@ data class SttHints(val languageHint: String?, val prompt: String?, val scriptNo
     }
 }
 
-/** What dictation produced, and who produced it. */
+/** What dictation produced, who produced it, and how long each step took. */
 data class DictationResult(
     val raw: String,
     val text: String,
@@ -35,11 +36,15 @@ data class DictationResult(
     val singlePass: Boolean,
     /** Providers that failed before the ones above succeeded, for the "used X instead" toast. */
     val fallbacks: List<FailedAttempt>,
+    val sttMs: Long = 0,
+    val cleanupMs: Long = 0,
 )
+
+enum class DictationStage { TRANSCRIBING, CLEANING, EDITING }
 
 /**
  * Picks providers from the user's settings and runs speech-to-text and cleanup with fallback.
- * Only does network calls when [transcribe], [cleanup] or [dictate] are called (by user action).
+ * Only does network calls when [transcribe], [cleanup], [dictate] or [edit] are called (by user action).
  */
 class VoiceEngine(private val context: Context) {
     private val settings = VoiceBoardSettings.get(context)
@@ -55,6 +60,7 @@ class VoiceEngine(private val context: Context) {
 
     suspend fun plan(): Plan {
         val factory = ProviderNetwork.factory ?: return Plan(emptyList(), emptyList(), null, true)
+        if (secrets.isLocked()) return Plan(emptyList(), emptyList(), null, true)
         val presets = ProviderPresets.all(context)
         val configs = settings.providerConfigs.first()
         val routing = settings.routing.first()
@@ -73,18 +79,18 @@ class VoiceEngine(private val context: Context) {
             factory.stt(p, configs[id] ?: ProviderConfig(), key(id) ?: return@mapNotNull null)
         }
         val cleanupOff = routing.cleanupProvider == VoiceRouting.NO_CLEANUP
-        val cleanup = if (cleanupOff) emptyList() else {
-            FallbackChain.order(routing.cleanupProvider, routing.cleanupOrder, eligibleIds(false), routing.fallback).mapNotNull { id ->
-                val p = presets.first { it.id == id }
-                val c = configs[id] ?: ProviderConfig()
-                val llm = factory.llm(p, c, key(id) ?: return@mapNotNull null) ?: return@mapNotNull null
-                LlmTarget(llm, c.llmModel(p) ?: return@mapNotNull null)
-            }
+        val llmIds = FallbackChain.order(routing.cleanupProvider, routing.cleanupOrder, eligibleIds(false), routing.fallback)
+        val cleanup = llmIds.mapNotNull { id ->
+            val p = presets.first { it.id == id }
+            val c = configs[id] ?: ProviderConfig()
+            val llm = factory.llm(p, c, key(id) ?: return@mapNotNull null) ?: return@mapNotNull null
+            LlmTarget(llm, c.llmModel(p) ?: return@mapNotNull null)
         }
         val primaryStt = presets.firstOrNull { it.id == sttIds.firstOrNull() }
         val singlePass = if (routing.singlePass && !cleanupOff && primaryStt?.stt?.singlePass == true)
-            factory.singlePass(primaryStt, configs[primaryStt.id] ?: ProviderConfig(), key(primaryStt.id) ?: "")
+            key(primaryStt.id)?.let { factory.singlePass(primaryStt, configs[primaryStt.id] ?: ProviderConfig(), it) }
         else null
+        // the cleanup list is kept even with cleanup off: voice editing needs an LLM
         return Plan(stt, cleanup, singlePass, cleanupOff)
     }
 
@@ -92,7 +98,9 @@ class VoiceEngine(private val context: Context) {
         val hints = SttHints.from(prefs)
         return FallbackChain.run(plan.stt, { it.id }) {
             it.transcribe(audio, mimeType, hints.languageHint, if (it.takesInstructions) hints.scriptNote else hints.prompt, prefs.vocabulary)
-                .map { text -> text.trim() }
+                .mapCatching { text ->
+                    text.trim().ifEmpty { throw ProviderException(ProviderErrorKind.BAD_RESPONSE, detail = "Empty transcript") }
+                }
         }
     }
 
@@ -108,24 +116,37 @@ class VoiceEngine(private val context: Context) {
     }
 
     /** Speech to clean text. If cleanup fails everywhere, the raw transcript is still returned. */
-    suspend fun dictate(audio: ByteArray, mimeType: String, prefs: DictationPrefs, appName: String?): Result<DictationResult> {
+    suspend fun dictate(
+        audio: ByteArray,
+        mimeType: String,
+        prefs: DictationPrefs,
+        appName: String?,
+        onStage: (DictationStage) -> Unit = {},
+    ): Result<DictationResult> {
         val plan = plan()
         val failures = mutableListOf<FailedAttempt>()
         if (plan.singlePass != null && prefs.style != CleanupStyle.VERBATIM) {
-            val system = CleanupPrompt.build(prefs, appName)
-            plan.singlePass.transcribeAndClean(audio, mimeType, system, SttHints.from(prefs).languageHint)
+            onStage(DictationStage.TRANSCRIBING)
+            val start = now()
+            plan.singlePass.transcribeAndClean(audio, mimeType, CleanupPrompt.build(prefs, appName), SttHints.from(prefs).languageHint)
                 .onSuccess { r ->
                     if (r.clean.isNotBlank())
-                        return Result.success(DictationResult(r.raw ?: r.clean, r.clean, plan.singlePass.id, null, true, emptyList()))
+                        return Result.success(DictationResult(r.raw ?: r.clean, r.clean, plan.singlePass.id, null, true, emptyList(), now() - start))
                 }
                 .onFailure { failures += FailedAttempt(plan.singlePass.id, it) }
         }
+        onStage(DictationStage.TRANSCRIBING)
+        val sttStart = now()
         val stt = transcribe(plan, audio, mimeType, prefs).getOrElse { e ->
             return Result.failure(if (failures.isEmpty() || e !is AllProvidersFailedException) e
                 else AllProvidersFailedException(failures + e.attempts))
         }
+        val sttMs = now() - sttStart
         // a single-pass failure of the same provider that then transcribed fine is not worth a toast
         val sttFailures = failures.filter { it.providerId != stt.providerId } + stt.failed
+        val willClean = !plan.cleanupOff && CleanupPrompt.shouldClean(stt.value, prefs.style)
+        if (willClean) onStage(DictationStage.CLEANING)
+        val cleanStart = now()
         val cleaned = cleanup(plan, stt.value, prefs, appName)
         val ok = cleaned?.getOrNull()
         return Result.success(
@@ -136,7 +157,41 @@ class VoiceEngine(private val context: Context) {
                 cleanupProviderId = ok?.providerId,
                 singlePass = false,
                 fallbacks = sttFailures + (ok?.failed ?: emptyList()),
+                sttMs = sttMs,
+                cleanupMs = if (willClean) now() - cleanStart else 0,
             )
         )
     }
+
+    /**
+     * Voice editing: the recording is an instruction ("make this more polite") for [selected].
+     * The result's [DictationResult.raw] is the spoken instruction, [DictationResult.text] the new text.
+     */
+    suspend fun edit(
+        audio: ByteArray,
+        mimeType: String,
+        selected: String,
+        prefs: DictationPrefs,
+        onStage: (DictationStage) -> Unit = {},
+    ): Result<DictationResult> {
+        val plan = plan()
+        if (plan.cleanup.isEmpty()) return Result.failure(NoProviderException())
+        onStage(DictationStage.TRANSCRIBING)
+        val sttStart = now()
+        val instruction = transcribe(plan, audio, mimeType, prefs).getOrElse { return Result.failure(it) }
+        val sttMs = now() - sttStart
+        onStage(DictationStage.EDITING)
+        val editStart = now()
+        val edited = FallbackChain.run(plan.cleanup, { it.id }) { target ->
+            target.provider.complete(EditPrompt.SYSTEM, EditPrompt.user(instruction.value, selected), target.model).mapCatching { out ->
+                ModelOutput.clean(out).ifEmpty { throw ProviderException(ProviderErrorKind.BAD_RESPONSE, detail = "Empty answer") }
+            }
+        }.getOrElse { return Result.failure(it) }
+        return Result.success(
+            DictationResult(instruction.value, edited.value, instruction.providerId, edited.providerId, false,
+                instruction.failed + edited.failed, sttMs, now() - editStart)
+        )
+    }
+
+    private fun now() = System.nanoTime() / 1_000_000
 }

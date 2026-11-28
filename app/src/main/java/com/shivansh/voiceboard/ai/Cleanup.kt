@@ -19,7 +19,15 @@ enum class HindiScript(val promptText: String) {
     @SerialName("devanagari") DEVANAGARI("Devanagari"),
 }
 
-/** User preferences for dictation. The settings UI for most of these arrives with the voice pipeline. */
+@Serializable
+enum class MicMode {
+    /** Tap to start, tap ✓ (or the mic) to stop. */
+    @SerialName("tap") TAP,
+    /** Hold the strip mic while speaking. */
+    @SerialName("hold") HOLD,
+}
+
+/** User preferences for dictation. */
 @Serializable
 data class DictationPrefs(
     val style: CleanupStyle = CleanupStyle.CLEAN,
@@ -29,12 +37,37 @@ data class DictationPrefs(
     val vocabulary: List<String> = emptyList(),
     /** Null = use [CleanupPrompt.DEFAULT_TEMPLATE]. */
     val customPrompt: String? = null,
+    val micMode: MicMode = MicMode.TAP,
+    /** Stop after this much silence once speech started; 0 = only stop by hand. */
+    val silenceSeconds: Float = 2.5f,
+    val maxSeconds: Int = 180,
+    /** VoiceBoard's own mic button at the left of the suggestion strip. */
+    val stripMic: Boolean = true,
+    /** With text selected, the mic takes a spoken instruction ("make this more polite") instead. */
+    val editCommands: Boolean = false,
 ) {
     companion object {
         const val AUTO = "auto"
         const val HINGLISH = "hinglish"
     }
 }
+
+/** On-device timing log for one dictation (no text or audio, only numbers and provider ids). */
+@Serializable
+data class DictationTiming(
+    val at: Long,
+    val audioMs: Long,
+    val uploadKb: Int,
+    val sttMs: Long,
+    val cleanupMs: Long,
+    /** From tapping ✓ (or auto-stop) to the text being in the field. */
+    val totalMs: Long,
+    val stt: String,
+    val cleanup: String? = null,
+    val singlePass: Boolean = false,
+    val fallbacks: Int = 0,
+    val edit: Boolean = false,
+)
 
 object CleanupPrompt {
     /** From the VoiceBoard spec (section 4.1). Placeholders: {SCRIPT} {CUSTOM_VOCAB} {STYLE} {APP_NAME}. */

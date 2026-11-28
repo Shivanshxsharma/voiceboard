@@ -56,12 +56,20 @@ import kotlinx.coroutines.launch
 object VoiceBoardDestinations {
     const val VOICE = "voiceboard_voice"
     const val PROVIDER = "voiceboard_provider/"
+    const val TIMINGS = "voiceboard_timings"
 }
 
 /** Registers VoiceBoard's settings screens. Called from HeliBoard's SettingsNavHost. */
 fun NavGraphBuilder.voiceBoardDestinations(onClickBack: () -> Unit, navigate: (String) -> Unit) {
     composable(VoiceBoardDestinations.VOICE) {
-        VoiceSettingsScreen(onClickBack = onClickBack, onOpenProvider = { navigate(VoiceBoardDestinations.PROVIDER + it) })
+        VoiceSettingsScreen(
+            onClickBack = onClickBack,
+            onOpenProvider = { navigate(VoiceBoardDestinations.PROVIDER + it) },
+            onOpenTimings = { navigate(VoiceBoardDestinations.TIMINGS) },
+        )
+    }
+    composable(VoiceBoardDestinations.TIMINGS) {
+        TimingsScreen(onClickBack = onClickBack)
     }
     composable(VoiceBoardDestinations.PROVIDER + "{id}") {
         ProviderScreen(providerId = it.arguments?.getString("id").orEmpty(), onClickBack = onClickBack)
@@ -91,7 +99,7 @@ internal fun displayOrder(primary: String?, saved: List<String>, eligible: List<
     (listOfNotNull(primary) + saved + eligible).filter { it in eligible }.distinct()
 
 @Composable
-fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Unit) {
+fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Unit, onOpenTimings: () -> Unit) {
     val ctx = LocalContext.current
     val presets = remember { ProviderPresets.all(ctx) }
     val settings = remember { VoiceBoardSettings.get(ctx) }
@@ -160,6 +168,8 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                         onClick = { dialog = "llm_order" },
                     )
 
+                DictationSection()
+
                 PreferenceCategory(stringResource(R.string.vb_providers))
                 presets.forEach { preset ->
                     val config = configs[preset.id]
@@ -179,6 +189,8 @@ fun VoiceSettingsScreen(onClickBack: () -> Unit, onOpenProvider: (String) -> Uni
                 }
 
                 if (llmChoices.isNotEmpty()) TryCleanup(::name)
+
+                AdvancedSection(onOpenTimings)
 
                 Text(
                     stringResource(R.string.vb_generic_privacy_note),

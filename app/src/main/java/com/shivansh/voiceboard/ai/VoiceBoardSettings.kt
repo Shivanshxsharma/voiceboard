@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
 /**
@@ -52,6 +53,22 @@ class VoiceBoardSettings private constructor(context: Context) {
         }
     }
 
+    /** Last [MAX_TIMINGS] dictation timings, newest first. Numbers only, kept on this phone. */
+    val timings: Flow<List<DictationTiming>> = dataStore.data.map { prefs ->
+        prefs[TIMINGS]?.let { runCatching { json.decodeFromString<List<DictationTiming>>(it) }.getOrNull() } ?: emptyList()
+    }
+
+    suspend fun addTiming(timing: DictationTiming) {
+        dataStore.edit { prefs ->
+            val old = prefs[TIMINGS]?.let { runCatching { json.decodeFromString<List<DictationTiming>>(it) }.getOrNull() } ?: emptyList()
+            prefs[TIMINGS] = json.encodeToString(ListSerializer(DictationTiming.serializer()), (listOf(timing) + old).take(MAX_TIMINGS))
+        }
+    }
+
+    suspend fun clearTimings() {
+        dataStore.edit { it.remove(TIMINGS) }
+    }
+
     suspend fun providerConfig(id: String): ProviderConfig = providerConfigs.first()[id] ?: ProviderConfig()
 
     suspend fun updateProvider(id: String, update: (ProviderConfig) -> ProviderConfig) {
@@ -74,6 +91,8 @@ class VoiceBoardSettings private constructor(context: Context) {
         private const val PROVIDER_PREFIX = "provider/"
         private val ROUTING = stringPreferencesKey("routing")
         private val DICTATION = stringPreferencesKey("dictation")
+        private val TIMINGS = stringPreferencesKey("timings")
+        const val MAX_TIMINGS = 30
 
         @Volatile private var instance: VoiceBoardSettings? = null
 

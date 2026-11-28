@@ -102,7 +102,8 @@ public final class InputAttributes {
                 || InputTypeUtils.isEmailVariation(variation)
                 || hasNoMicrophoneKeyOption()
                 || !RichInputMethodManager.isInitialized() // avoid crash when only using spell checker
-                || !RichInputMethodManager.getInstance().isShortcutImeReady();
+                || !(RichInputMethodManager.getInstance().isShortcutImeReady()
+                    || com.shivansh.voiceboard.ime.VoiceBoardIme.canDictate(editorInfo)); // VoiceBoard
         mShouldShowVoiceInputKey = !noMicrophone;
 
         mDisableGestureFloatingPreviewText = InputAttributes.inPrivateImeOptions(

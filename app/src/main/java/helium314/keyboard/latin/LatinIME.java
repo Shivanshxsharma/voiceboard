@@ -556,6 +556,7 @@ public class LatinIME extends InputMethodService implements
         mDisplayContext = KtxKt.getDisplayContext(this);
         KeyboardSwitcher.init(this);
         super.onCreate();
+        com.shivansh.voiceboard.ime.VoiceBoardIme.onCreate(this); // VoiceBoard
 
         loadSettings();
         mClipboardHistoryManager.onCreate();
@@ -698,6 +699,11 @@ public class LatinIME extends InputMethodService implements
         EmojiSearchActivity.Companion.closeDictionaryFacilitator();
     }
 
+    /** VoiceBoard: dictation commits text through HeliBoard's own input connection. */
+    public InputLogic getInputLogic() {
+        return mInputLogic;
+    }
+
     // used for debug
     public String getLocaleAndConfidenceInfo() {
         return mDictionaryFacilitator.localesAndConfidences();
@@ -716,6 +722,7 @@ public class LatinIME extends InputMethodService implements
         unregisterReceiver(mRestartAfterDeviceUnlockReceiver);
         unregisterReceiver(mEmojiSearchReceiver);
         mStatsUtilsManager.onDestroy(this /* context */);
+        com.shivansh.voiceboard.ime.VoiceBoardIme.onDestroy(); // VoiceBoard
         super.onDestroy();
         mHandler.removeCallbacksAndMessages(null);
         deallocateMemory();
@@ -784,6 +791,7 @@ public class LatinIME extends InputMethodService implements
             mSuggestionStripView.setRtl(mRichImm.getCurrentSubtype().isRtlSubtype());
             mSuggestionStripView.setListener(this, view);
         }
+        com.shivansh.voiceboard.ime.VoiceBoardIme.attachStrip(this, hasSuggestionStripView() ? mSuggestionStripView : null); // VoiceBoard
     }
 
     @Override
@@ -869,6 +877,7 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(final EditorInfo editorInfo, final boolean restarting) {
         super.onStartInputView(editorInfo, restarting);
+        com.shivansh.voiceboard.ime.VoiceBoardIme.onStartInputView(this, editorInfo); // VoiceBoard
 
         setGestureDataGatheringMode(editorInfo, restarting);
 
@@ -1052,6 +1061,7 @@ public class LatinIME extends InputMethodService implements
 
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        com.shivansh.voiceboard.ime.VoiceBoardIme.onFinishInputView(); // VoiceBoard
         Log.i(TAG, "onFinishInputView");
         cleanupInternalStateForFinishInput();
     }
@@ -1429,7 +1439,8 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
-            mRichImm.switchToShortcutIme(this);
+            if (!com.shivansh.voiceboard.ime.VoiceBoardIme.onVoiceKey(this)) // VoiceBoard: own dictation first
+                mRichImm.switchToShortcutIme(this);
         }
         final InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event,
