@@ -20,8 +20,8 @@ android {
         applicationId = "com.shivansh.voiceboard" // VoiceBoard (was helium314.keyboard)
         minSdk = 24 // VoiceBoard: Tink, OkHttp and DataStore need 23+ (HeliBoard: 21)
         targetSdk = 37
-        versionCode = 4 // VoiceBoard's own release counter
-        versionName = "1.1.0"
+        versionCode = 5 // VoiceBoard's own release counter
+        versionName = "1.2.0"
         // HeliBoard version this fork is based on. AppUpgrade compares stored version codes against
         // HeliBoard's numbering, so it uses this instead of versionCode. Update it when merging upstream.
         buildConfigField("int", "HELIBOARD_VERSION_CODE", "4201")

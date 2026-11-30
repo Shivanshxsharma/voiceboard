@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Apple-style key: 6dp corners and a soft shadow along the bottom edge. The keyboard tints this with
+     MULTIPLY, so white becomes the key colour and the grey shadow becomes a darker shade of it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FF8A8B8F" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+    <item android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/white" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+</layer-list>

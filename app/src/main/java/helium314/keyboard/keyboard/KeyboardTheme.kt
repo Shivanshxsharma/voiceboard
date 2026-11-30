@@ -141,6 +141,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             else
                 prefs.getString(Settings.PREF_THEME_COLORS, Defaults.PREF_THEME_COLORS)
             val themeStyle = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE)
+            com.shivansh.voiceboard.theme.KeyboardStyles.load(prefs) // VoiceBoard: Gboard or Apple key shapes
 
             return getThemeColors(themeName!!, themeStyle!!, context, prefs, isNight)
         }

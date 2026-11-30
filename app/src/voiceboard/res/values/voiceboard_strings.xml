@@ -319,4 +319,11 @@
     <string name="vb_theme_more_summary">Custom colours, background image, key size and icons</string>
     <string name="vb_theme_style_rounded">Rounded keys</string>
     <string name="vb_theme_style_square">Square keys</string>
+    <string name="vb_theme_section_classic">Classic</string>
+    <string name="vb_style_title">Style</string>
+    <string name="vb_style_summary">Make Vboard look and feel like the keyboard you know. Any theme below still works with it.</string>
+    <string name="vb_style_gboard">Gboard style</string>
+    <string name="vb_style_gboard_desc">Rounded keys, tools above the keys</string>
+    <string name="vb_style_apple">Apple style</string>
+    <string name="vb_style_apple_desc">Soft key shadows, clean suggestion bar</string>
 </resources>

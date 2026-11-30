@@ -57,6 +57,9 @@ VoiceBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-
 | `app/src/main/java/helium314/keyboard/settings/SearchScreen.kt` | groups the rows between category titles into one card; top bar uses the page colour |
 | `app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt` (v1.1) | rows wrapped in three `PreferenceGroup`s |
 | `app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt` (v1.1) | opens a screen named in the `vboard_open_screen` extra (keyboard's Theme button, mic before setup) |
+| `app/src/main/java/helium314/keyboard/latin/common/Colors.kt` (v1.2) | `selectAndColorDrawable` asks `KeyboardStyles.keyBackground` first (Apple-style key backgrounds) |
+| `app/src/main/java/helium314/keyboard/keyboard/KeyboardTheme.kt` (v1.2) | `getColorsForCurrentTheme` loads the keyboard style |
+| `app/src/main/java/helium314/keyboard/latin/suggestions/SuggestionStripView.kt` | `setToolbarVisibility` fades the toolbar / suggestions in when they swap (`StripMotion`) |
 
 Every in-code edit is marked with a `// VoiceBoard` comment.
 
@@ -201,6 +204,22 @@ HeliBoard's own Robolectric tests need Java 21 (Robolectric sandbox for SDK 36).
   `SearchSettingsScreen` groups the rows between category titles automatically, other screens wrap them by hand.
   Icons sit in a 40 dp tile tinted with the primary colour. Category titles are small accent labels.
 
+## Styles and motion (v1.2)
+
+- **Keyboard styles** (`theme/KeyboardStyles.kt`, pref `vb_keyboard_style`, picked at the top of the Theme screen):
+  *Gboard* (HeliBoard's Rounded keys, tools above the keys, Gboard light / dark colours sampled from Gboard) and
+  *Apple* (6 dp keys with a bottom shadow from `vb_key_apple_shape.xml`, "space" on the space bar, no key hints,
+  grey return key, tools only behind the grid key, Apple light / dark colours). Picking a style writes those
+  HeliBoard prefs and the style's own day / night colours; any colour theme can be chosen afterwards. The Apple key
+  drawable is tinted with MULTIPLY like HeliBoard's, so its grey shadow layer becomes a darker shade of the key.
+- **Dictation bar** (`ime/DictationBar.kt`): a frame-synced wave (`WaveView`) replaces the scrolling meter. It eases
+  towards the voice level (quick rise, slow fall, frame-rate independent), is tallest in the middle and fades to the
+  edges, breathes slightly in silence, and turns into a calm travelling wave while transcribing / cleaning up.
+  State changes use one `TransitionSet` (fade + bounds, 180 ms, `VB_EASE`); the bar slides up over the suggestions
+  and fades them out; the status text crossfades; the timer only redraws once a second.
+- **Strip**: the mic is a round button in the key colour (Gboard) or a plain icon (Apple) and springs back on
+  release; toolbar and suggestions crossfade when they swap, with the tool buttons rising in one after another.
+
 ## Icons
 
 Hugeicons Stroke Rounded, free set (MIT, `tools/voiceboard/hugeicons/LICENSE`). The SVG sources are in
@@ -210,5 +229,7 @@ Hugeicons Stroke Rounded, free set (MIT, `tools/voiceboard/hugeicons/LICENSE`). 
 
 ## App icon
 
-A "V" made of five voice bars, lime on black. `python tools/voiceboard/render_icon.py` (needs Pillow) writes the
-adaptive foreground and monochrome layers, the Android 7.x PNGs and `art/vboard_icon_512.png` from one geometry.
+A "V" made of five voice bars, lime on black. Since v1.2 the bars sit on an even 11-unit pitch and shorten towards
+the centre (tops step 13 units, bottoms 7), so the V tapers to its point and stays inside the adaptive-icon safe
+zone. `python tools/voiceboard/render_icon.py` (needs Pillow) writes the adaptive foreground and monochrome layers,
+the Android 7.x PNGs and `art/vboard_icon_512.png` from that one geometry; the README banner reuses it.

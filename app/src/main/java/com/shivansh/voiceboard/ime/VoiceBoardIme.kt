@@ -30,6 +30,7 @@ import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.suggestions.SuggestionStripView
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.SettingsActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -200,11 +201,11 @@ object VoiceBoardIme {
         val c = controller ?: return
         strip = view
         if (view == null) { bar = null; stripMic = null; return }
-        bar = (view.findViewWithTag<View>(BAR_TAG) as? DictationBar) ?: DictationBar(view.context, c).also {
+        val wrapper = view.findViewById<LinearLayout>(R.id.suggestions_strip_wrapper)
+        bar = ((view.findViewWithTag<View>(BAR_TAG) as? DictationBar) ?: DictationBar(view.context, c).also {
             it.tag = BAR_TAG
             view.addView(it, RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        }
-        val wrapper = view.findViewById<LinearLayout>(R.id.suggestions_strip_wrapper)
+        }).also { it.underneath = wrapper } // the bar fades the suggestions out under it
         // Gboard layout: [grid] [tools or suggestions] [mic]. The toolbar is match_parent in HeliBoard's layout,
         // which would leave no room for the mic, so it shares the free space by weight instead.
         view.findViewById<View>(R.id.toolbar_container)?.let { tc ->
@@ -260,19 +261,41 @@ object VoiceBoardIme {
         }
     }
 
+    /**
+     * The mic at the right end of the strip. Gboard style: a round button filled with the key colour.
+     * Apple style: just the icon, like the rest of Apple's bar. A press shrinks it a little and lets it spring back.
+     */
     @SuppressLint("ClickableViewAccessibility")
     private fun createStripMic(ime: LatinIME, c: DictationController): ImageButton {
         val dp = ime.resources.displayMetrics.density
+        val colors = Settings.getValues().mColors
+        val iconColor = colors.get(ColorType.TOOL_BAR_KEY)
+        val apple = com.shivansh.voiceboard.theme.KeyboardStyles.current(ime.prefs()) == com.shivansh.voiceboard.theme.KeyboardStyle.APPLE
         return ImageButton(ime).apply {
             tag = STRIP_MIC_TAG
-            setImageDrawable(ContextCompat.getDrawable(ime, R.drawable.vb_ic_mic)?.mutate()?.apply {
-                setTint(Settings.getValues().mColors.get(ColorType.TOOL_BAR_KEY))
-            })
-            background = null
+            setImageDrawable(ContextCompat.getDrawable(ime, R.drawable.vb_ic_mic)?.mutate()?.apply { setTint(iconColor) })
+            scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+            val inset = (8 * dp).toInt()
+            setPadding(inset, inset, inset, inset)
+            val ripple = android.content.res.ColorStateList.valueOf(withAlpha(iconColor, 0.2f))
+            background = if (apple) android.graphics.drawable.RippleDrawable(ripple, null, null)
+                else android.graphics.drawable.RippleDrawable(ripple, android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(colors.get(ColorType.KEY_BACKGROUND))
+                }, null)
             contentDescription = ime.getString(R.string.vb_voice_title)
-            layoutParams = LinearLayout.LayoutParams((48 * dp).toInt(), ViewGroup.LayoutParams.MATCH_PARENT).apply { marginEnd = (4 * dp).toInt() }
+            layoutParams = LinearLayout.LayoutParams((36 * dp).toInt(), (36 * dp).toInt()).apply {
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                marginStart = (4 * dp).toInt()
+                marginEnd = (6 * dp).toInt()
+            }
             setOnClickListener { if (prefs.micMode == MicMode.TAP) onVoiceKey(ime) }
-            setOnTouchListener { _, event ->
+            setOnTouchListener { v, event ->
+                when (event.actionMasked) { // press feedback, whatever the mic mode
+                    MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.88f).scaleY(0.88f).setDuration(90).setInterpolator(VB_EASE).start()
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(android.view.animation.OvershootInterpolator(2.2f)).start()
+                }
                 if (prefs.micMode != MicMode.HOLD || !canDictate(ime.currentInputEditorInfo)) return@setOnTouchListener false
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> { c.start(); true }
@@ -292,11 +315,8 @@ object VoiceBoardIme {
         stripMic?.visibility = if (show) View.VISIBLE else View.GONE
     }
 
+    /** The bar hides the suggestions underneath itself while it's up (the strip background may be transparent). */
     private fun render(ui: DictationUi) {
-        val b = bar ?: return
-        b.render(ui)
-        // hide the suggestions underneath while the bar is up (the strip background may be transparent)
-        strip?.findViewById<View>(R.id.suggestions_strip_wrapper)?.visibility =
-            if (ui is DictationUi.Hidden) View.VISIBLE else View.INVISIBLE
+        bar?.render(ui)
     }
 }

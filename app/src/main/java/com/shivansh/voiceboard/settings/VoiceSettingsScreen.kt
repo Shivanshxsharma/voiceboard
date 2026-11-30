@@ -412,7 +412,7 @@ private fun TryCleanup(providerName: (String) -> String) {
     output?.let { (ok, text) -> ResultLine(ok, text, Modifier.padding(16.dp)) }
 }
 
-/** "Theme" row on the main settings screen: current colours and key shape. */
+/** "Theme" row on the main settings screen: current style and colours. */
 @Composable
 private fun ThemeEntry() {
     val ctx = LocalContext.current
@@ -422,11 +422,12 @@ private fun ThemeEntry() {
         prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
     val theme = if (night) prefs.getString(Settings.PREF_THEME_COLORS_NIGHT, Defaults.PREF_THEME_COLORS_NIGHT)!!
         else prefs.getString(Settings.PREF_THEME_COLORS, Defaults.PREF_THEME_COLORS)!!
-    val rounded = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == helium314.keyboard.keyboard.KeyboardTheme.STYLE_ROUNDED
+    val style = com.shivansh.voiceboard.theme.KeyboardStyles.current(prefs)
     Preference(
         name = stringResource(R.string.vb_theme),
-        description = stringResource(R.string.vb_theme_entry_summary, theme.getStringResourceOrName("theme_name_", ctx),
-            stringResource(if (rounded) R.string.vb_theme_style_rounded else R.string.vb_theme_style_square)),
+        description = stringResource(R.string.vb_theme_entry_summary,
+            stringResource(if (style == com.shivansh.voiceboard.theme.KeyboardStyle.APPLE) R.string.vb_style_apple else R.string.vb_style_gboard),
+            theme.getStringResourceOrName("theme_name_", ctx)),
         onClick = { SettingsDestination.navigateTo(VoiceBoardDestinations.THEME) },
         icon = R.drawable.vb_ic_theme,
     ) { NextScreenIcon() }

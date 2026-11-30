@@ -37,7 +37,7 @@ who hears your voice: a provider you hold the key for, or nobody at all.
 <table>
   <tr>
     <td align="center" width="25%"><img src="art/readme/keyboard.png" alt="Keyboard"><br><sub><b>Rounded, Gboard-style keys</b></sub></td>
-    <td align="center" width="25%"><img src="art/readme/themes.png" alt="Theme picker"><br><sub><b>Themes with live previews</b></sub></td>
+    <td align="center" width="25%"><img src="art/readme/themes.png" alt="Theme picker"><br><sub><b>Gboard or Apple style, any theme</b></sub></td>
     <td align="center" width="25%"><img src="art/readme/voice.png" alt="Voice typing settings"><br><sub><b>Pick providers and quality</b></sub></td>
     <td align="center" width="25%"><img src="art/readme/settings.png" alt="Settings"><br><sub><b>Everything in one place</b></sub></td>
   </tr>
@@ -55,7 +55,7 @@ who hears your voice: a provider you hold the key for, or nobody at all.
 | **⚡ Fast, Balanced, Best** | One switch picks the cleanup model for every provider you've set up, with automatic fallback if one fails. |
 | **🔒 On-device mode** | Whisper running on your phone through sherpa-onnx. Works in airplane mode. The *Offline* build has no internet permission at all. |
 | **🇮🇳 Hinglish first** | Keeps Hindi + English mixed, in Roman script or Devanagari. Your custom vocabulary (names, places, acronyms) is spelled right. |
-| **🎨 Looks like a product** | Graphite and lime design, Gboard-style rounded keys and toolbar (emoji, GIF, clipboard, settings, themes, mic on the right), a theme picker with live previews, plus Ink and Paper themes. |
+| **🎨 Feels like home** | One tap makes it look like **Gboard** or like **Apple's keyboard**, with their colours, and every theme still works on top. Graphite and lime design, Ink and Paper themes, a theme picker with live previews. Smooth, quick motion for the voice bar and the toolbar. |
 | **😀 Everything else** | Suggestions, autocorrect, emoji search, a GIF tab (GIPHY), clipboard history, one-handed and floating modes, 100+ languages. |
 
 <br>

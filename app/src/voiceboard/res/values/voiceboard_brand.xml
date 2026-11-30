@@ -8,4 +8,8 @@
     <string name="theme_name_vb_graphite_light">Graphite light</string>
     <string name="theme_name_vb_ink">Ink</string>
     <string name="theme_name_vb_paper">Paper</string>
+    <string name="theme_name_vb_gboard_light">Gboard light</string>
+    <string name="theme_name_vb_gboard_dark">Gboard dark</string>
+    <string name="theme_name_vb_apple_light">Apple light</string>
+    <string name="theme_name_vb_apple_dark">Apple dark</string>
 </resources>

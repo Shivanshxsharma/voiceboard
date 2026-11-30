@@ -32,7 +32,17 @@ object VoiceBoardThemes {
     val INK = Palette("vb_ink", true, "#17122B", "#2E2650", "#3A3163", "#2E2650", "#F4F1FF", "#A9A2C9", "#FF6B4A", "#17122B")
     val PAPER = Palette("vb_paper", false, "#F4F1EA", "#FFFFFF", "#E4DFD3", "#FFFFFF", "#1D1B26", "#77736A", "#4F46E5", "#FFFFFF")
 
-    val all = listOf(GRAPHITE, GRAPHITE_LIGHT, INK, PAPER)
+
+    // Classic looks, used by the keyboard styles (KeyboardStyles). Gboard dark is sampled from Gboard on a phone.
+    val GBOARD_DARK = Palette("vb_gboard_dark", true, "#000000", "#2E2E2E", "#141414", "#2E2E2E", "#E3E3E3", "#9A9A9A", "#80CBC4", "#0B0B0B")
+    val GBOARD_LIGHT = Palette("vb_gboard_light", false, "#F1F3F4", "#FFFFFF", "#D3D8DD", "#FFFFFF", "#1F1F1F", "#5F6368", "#00796B", "#FFFFFF")
+    // Apple's return key is a grey function key, so the accent is the function-key grey; the swipe trail stays blue
+    val APPLE_LIGHT = Palette("vb_apple_light", false, "#D1D3D9", "#FFFFFF", "#ACB1BA", "#FFFFFF", "#000000", "#8A8A8E", "#ACB1BA", "#000000", gesture = "#007AFF")
+    val APPLE_DARK = Palette("vb_apple_dark", true, "#1E1E20", "#5C5C5F", "#3A3A3D", "#5C5C5F", "#FFFFFF", "#A0A0A5", "#3A3A3D", "#FFFFFF", gesture = "#0A84FF")
+
+    val brand = listOf(GRAPHITE, GRAPHITE_LIGHT, INK, PAPER)
+    val classic = listOf(GBOARD_LIGHT, GBOARD_DARK, APPLE_LIGHT, APPLE_DARK)
+    val all = brand + classic
 
     const val DEFAULT_DAY = "vb_graphite_light"
     const val DEFAULT_NIGHT = "vb_graphite"

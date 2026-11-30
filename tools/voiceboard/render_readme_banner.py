@@ -3,6 +3,10 @@
     python tools/voiceboard/render_readme_banner.py      (needs Pillow)
 """
 import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import render_icon  # noqa: E402  (same bars as the app icon)
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -42,9 +46,11 @@ def main() -> None:
 
     # logo tile (the app icon's V of voice bars) + wordmark
     d.rounded_rectangle([120, 250, 232, 362], radius=30, fill=GRAPHITE)
-    for i, top in enumerate([0, 8, 16, 8, 0]):  # same steps as tools/voiceboard/render_icon.py
-        x = 146 + i * 15
-        d.rounded_rectangle([x - 5, 276 + top, x + 5, 276 + top + 42], radius=5, fill=LIME)
+    k = 112 / 72  # the tile shows the centre 72 units of the icon canvas, like a legacy launcher icon
+    for x, top, length in render_icon.BARS:
+        x0, x1 = 120 + (x - render_icon.BAR_W / 2 - 18) * k, 120 + (x + render_icon.BAR_W / 2 - 18) * k
+        d.rounded_rectangle([x0, 250 + (top - 18) * k, x1, 250 + (top + length - 18) * k],
+                            radius=render_icon.BAR_W / 2 * k, fill=LIME)
     d.text((262, 242), "Vboard", font=font(110, 700), fill=SNOW)
     d.text((124, 410), "Speak. It types.", font=font(76, 600), fill=SNOW)
     d.text((124, 500), "Clean, punctuated text from your voice,", font=font(40, 400), fill=MIST)

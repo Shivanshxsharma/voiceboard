@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vboard Apple-style key: same states as HeliBoard's btn_keyboard_key_rounded_base_border, Apple shape. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_active="true" android:drawable="@drawable/vb_key_apple_shape" />
+    <item android:state_checkable="true" android:drawable="@drawable/vb_key_apple_shape" />
+    <item android:state_empty="true" android:state_pressed="true" android:drawable="@drawable/vb_key_apple_shape" />
+    <item android:state_empty="true" android:drawable="@android:color/transparent" />
+    <item android:drawable="@drawable/vb_key_apple_shape" />
+</selector>

@@ -3,6 +3,7 @@ package com.shivansh.voiceboard.settings
 
 import android.content.Context
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
 import androidx.core.graphics.toColorInt
+import com.shivansh.voiceboard.theme.KeyboardStyle
+import com.shivansh.voiceboard.theme.KeyboardStyles
 import com.shivansh.voiceboard.theme.VoiceBoardThemes
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
@@ -103,25 +106,31 @@ internal fun previewColors(context: Context, id: String): PreviewColors? {
     }
 }
 
-/** A small drawing of the keyboard in [colors]: 3 letter rows and a bottom row, Gboard-like proportions. */
+/**
+ * A small drawing of the keyboard in [colors]: 3 letter rows and a bottom row. Gboard-like proportions, or
+ * Apple's ([apple]: small corners, a shadow under each key, grey return key, "space").
+ */
 @Composable
-internal fun KeyboardPreview(colors: PreviewColors, rounded: Boolean, borders: Boolean, big: Boolean, modifier: Modifier = Modifier) {
+internal fun KeyboardPreview(colors: PreviewColors, rounded: Boolean, borders: Boolean, big: Boolean, modifier: Modifier = Modifier, apple: Boolean = false) {
     val gap: Dp = if (big) 5.dp else 2.dp
     val radius: Dp = when {
+        apple -> if (big) 6.dp else 2.dp
         rounded -> if (big) 9.dp else 3.5.dp
         else -> if (big) 4.dp else 1.5.dp
     }
+    val shadow = if (apple) Color.Black.copy(alpha = 0.28f) else Color.Transparent
     val keyHeight: Dp = if (big) 40.dp else 12.dp
     val rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
 
     @Composable
-    fun RowScope.Key(label: String?, weight: Float, bg: Color, fg: Color = colors.text, shape: RoundedCornerShape = RoundedCornerShape(radius)) {
+    fun RowScope.Key(label: String?, weight: Float, bg: Color, fg: Color = colors.text, shape: RoundedCornerShape = RoundedCornerShape(radius), small: Boolean = false) {
         Box(
-            Modifier.weight(weight).height(keyHeight).clip(shape)
+            Modifier.weight(weight).height(keyHeight).clip(shape).background(shadow)
+                .padding(bottom = if (apple) (if (big) 1.5.dp else 0.5.dp) else 0.dp).clip(shape)
                 .background(if (borders || bg == colors.accent) bg else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
-            if (big && label != null) Text(label, color = fg, fontSize = 17.sp, textAlign = TextAlign.Center)
+            if (big && label != null) Text(label, color = fg, fontSize = if (small) 14.sp else 17.sp, textAlign = TextAlign.Center)
         }
     }
 
@@ -136,18 +145,25 @@ internal fun KeyboardPreview(colors: PreviewColors, rounded: Boolean, borders: B
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            Key(if (big) "?123" else null, 1.5f, colors.functional)
-            Key(if (big) "," else null, 1f, colors.functional)
-            Key(null, 5f, colors.key)
-            Key(if (big) "." else null, 1f, colors.functional)
-            // enter: Gboard draws it as the accent-coloured round key
-            Key(if (big) "↵" else null, 1.5f, colors.accent, colors.onAccent,
-                if (rounded) RoundedCornerShape(50) else RoundedCornerShape(radius))
+            if (apple) {
+                Key(if (big) "123" else null, 1.5f, colors.functional, small = true)
+                Key(if (big) "☺" else null, 1.2f, colors.functional)
+                Key(if (big) "space" else null, 5.3f, colors.key, small = true)
+                Key(if (big) "return" else null, 2.5f, colors.accent, colors.onAccent, small = true)
+            } else {
+                Key(if (big) "?123" else null, 1.5f, colors.functional)
+                Key(if (big) "," else null, 1f, colors.functional)
+                Key(null, 5f, colors.key)
+                Key(if (big) "." else null, 1f, colors.functional)
+                // enter: Gboard draws it as the accent-coloured round key
+                Key(if (big) "↵" else null, 1.5f, colors.accent, colors.onAccent,
+                    if (rounded) RoundedCornerShape(50) else RoundedCornerShape(radius))
+            }
         }
     }
 }
 
-/** Gboard-style theme picker: big live preview, key options, and a grid of theme cards. */
+/** Theme picker: big live preview, Gboard or Apple style, key options, and a grid of theme cards. */
 @Composable
 fun ThemePickerScreen(onClickBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -161,8 +177,11 @@ fun ThemePickerScreen(onClickBack: () -> Unit) {
     val selected = state.selected
     val rounded = state.rounded
     val borders = state.borders
+    val style = state.style
+    val apple = style == KeyboardStyle.APPLE
     val available = KeyboardTheme.getAvailableDefaultColors(prefs, night)
-    val brand = available.filter { VoiceBoardThemes.palette(it) != null }
+    val brand = available.filter { id -> VoiceBoardThemes.brand.any { it.id == id } }
+    val classic = available.filter { id -> VoiceBoardThemes.classic.any { it.id == id } }
     val others = available.filter { VoiceBoardThemes.palette(it) == null && previewColors(ctx, it) != null }
 
     fun apply(change: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -176,8 +195,13 @@ fun ThemePickerScreen(onClickBack: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(innerPadding).padding(bottom = 24.dp)) {
                 val current = previewColors(ctx, selected)
                 if (current != null)
-                    KeyboardPreview(current, rounded, borders, big = true,
+                    KeyboardPreview(current, rounded, borders, big = true, apple = apple,
                         modifier = Modifier.padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)))
+                StyleSection(style, night) { picked ->
+                    KeyboardStyles.apply(prefs, picked)
+                    version++
+                }
+                PreferenceCategory(stringResource(R.string.vb_theme))
                 if (dayNight) {
                     SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
                         SegmentedButton(selected = !editNight, onClick = { editNight = false },
@@ -187,7 +211,7 @@ fun ThemePickerScreen(onClickBack: () -> Unit) {
                     }
                 }
                 FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = rounded, label = { Text(stringResource(R.string.vb_theme_rounded)) }, leadingIcon = chipCheck(rounded), colors = chipColors(), onClick = {
+                    if (!apple) FilterChip(selected = rounded, label = { Text(stringResource(R.string.vb_theme_rounded)) }, leadingIcon = chipCheck(rounded), colors = chipColors(), onClick = {
                         apply { putString(Settings.PREF_THEME_STYLE, if (rounded) KeyboardTheme.STYLE_MATERIAL else KeyboardTheme.STYLE_ROUNDED) }
                     })
                     FilterChip(selected = borders, label = { Text(stringResource(R.string.key_borders)) }, leadingIcon = chipCheck(borders), colors = chipColors(), onClick = {
@@ -197,15 +221,66 @@ fun ThemePickerScreen(onClickBack: () -> Unit) {
                         apply { putBoolean(Settings.PREF_THEME_DAY_NIGHT, !dayNight) }
                         editNight = false
                     })
+                    FilterChip(selected = state.numberRow, label = { Text(stringResource(R.string.number_row)) }, leadingIcon = chipCheck(state.numberRow), colors = chipColors(), onClick = {
+                        apply { putBoolean(Settings.PREF_SHOW_NUMBER_ROW, !state.numberRow) }
+                    })
                 }
-                ThemeGrid(stringResource(R.string.vb_theme_section_brand), brand, selected, rounded, borders) { id -> apply { putString(key, id) } }
-                ThemeGrid(stringResource(R.string.vb_theme_section_colors), others, selected, rounded, borders) { id -> apply { putString(key, id) } }
+                ThemeGrid(stringResource(R.string.vb_theme_section_brand), brand, selected, rounded, borders, apple) { id -> apply { putString(key, id) } }
+                ThemeGrid(stringResource(R.string.vb_theme_section_classic), classic, selected, rounded, borders, apple) { id -> apply { putString(key, id) } }
+                ThemeGrid(stringResource(R.string.vb_theme_section_colors), others, selected, rounded, borders, apple) { id -> apply { putString(key, id) } }
                 PreferenceCategory(stringResource(R.string.vb_theme_more))
                 Preference(
                     name = stringResource(R.string.settings_screen_appearance),
                     description = stringResource(R.string.vb_theme_more_summary),
                     onClick = { SettingsDestination.navigateTo(SettingsDestination.Appearance) },
                 )
+            }
+        }
+    }
+}
+
+/** Two big cards, Gboard style and Apple style, each drawn in its own shape and colours. */
+@Composable
+private fun StyleSection(selected: KeyboardStyle, night: Boolean, onPick: (KeyboardStyle) -> Unit) {
+    val ctx = LocalContext.current
+    PreferenceCategory(stringResource(R.string.vb_style_title))
+    Text(
+        stringResource(R.string.vb_style_summary),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 32.dp, end = 24.dp, bottom = 10.dp),
+    )
+    val dark = night || (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+    Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        KeyboardStyle.entries.forEach { style ->
+            val isSelected = style == selected
+            val colors = previewColors(ctx, if (dark) style.night else style.day) ?: return@forEach
+            val border by animateColorAsState(
+                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, label = "styleBorder")
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
+                    .border(if (isSelected) 2.dp else 1.dp, border, RoundedCornerShape(20.dp))
+                    .clickable { onPick(style) }
+            ) {
+                Box {
+                    KeyboardPreview(colors, rounded = true, borders = true, big = false, apple = style == KeyboardStyle.APPLE,
+                        modifier = Modifier.fillMaxWidth())
+                    if (isSelected)
+                        Box(
+                            Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(painterResource(R.drawable.vb_ic_check), null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
+                        }
+                }
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Text(stringResource(if (style == KeyboardStyle.APPLE) R.string.vb_style_apple else R.string.vb_style_gboard),
+                        style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(if (style == KeyboardStyle.APPLE) R.string.vb_style_apple_desc else R.string.vb_style_gboard_desc),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -224,7 +299,7 @@ private fun chipColors() = FilterChipDefaults.filterChipColors(
 )
 
 @Composable
-private fun ThemeGrid(title: String, ids: List<String>, selected: String, rounded: Boolean, borders: Boolean, onPick: (String) -> Unit) {
+private fun ThemeGrid(title: String, ids: List<String>, selected: String, rounded: Boolean, borders: Boolean, apple: Boolean, onPick: (String) -> Unit) {
     if (ids.isEmpty()) return
     val ctx = LocalContext.current
     PreferenceCategory(title)
@@ -243,7 +318,7 @@ private fun ThemeGrid(title: String, ids: List<String>, selected: String, rounde
                         .clickable { onPick(id) }
                 ) {
                     Box {
-                        KeyboardPreview(colors, rounded, borders, big = false, modifier = Modifier.fillMaxWidth())
+                        KeyboardPreview(colors, rounded, borders, big = false, apple = apple, modifier = Modifier.fillMaxWidth())
                         if (isSelected)
                             Box(
                                 Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp)
@@ -269,6 +344,7 @@ private fun ThemeGrid(title: String, ids: List<String>, selected: String, rounde
 /** The theme preferences the picker shows, read once per change. */
 private data class ThemeState(
     val dayNight: Boolean, val night: Boolean, val key: String, val selected: String, val rounded: Boolean, val borders: Boolean,
+    val style: KeyboardStyle, val numberRow: Boolean,
 ) {
     companion object {
         fun read(prefs: android.content.SharedPreferences, editNight: Boolean): ThemeState {
@@ -280,6 +356,8 @@ private data class ThemeState(
                 prefs.getString(key, if (night) Defaults.PREF_THEME_COLORS_NIGHT else Defaults.PREF_THEME_COLORS)!!,
                 prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == KeyboardTheme.STYLE_ROUNDED,
                 prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS),
+                KeyboardStyles.current(prefs),
+                prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW, Defaults.PREF_SHOW_NUMBER_ROW),
             )
         }
     }
